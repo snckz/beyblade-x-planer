@@ -31,10 +31,13 @@ export function BeyEmblem() {
   );
 }
 
-/**
- * Ladezustand eines Wiki-Fotos: „loading“ bis das Bild wirklich da ist, „failed“ bei Fehler.
- * Je Bildadresse gemerkt – wechselt die Blade, beginnt es von vorn.
+/*
+ * Reihenfolge der Attribute bei allen Wiki-Fotos: erst die Abrufart (`referrerpolicy`, `crossorigin`), dann `src`.
+ * Ein Browser darf den Abruf schon beim Setzen von `src` starten – was danach kommt, gilt für diesen Abruf dann nicht
+ * mehr. Mit Referrer lehnt das Wiki den Abruf ab und liefert ein graues Ersatzbild. (Zusätzlich steht `no-referrer`
+ * für die ganze Seite in index.html.) Siehe docs/wiki-fotos.md; tests/photoRequest.test.tsx prüft die Reihenfolge.
  */
+
 /**
  * Freigestelltes Foto anzeigen (Auswahlkarten von Blade, Ratchet und Bit, Steckbrief).
  * War das Wiki-Foto schon freigestellt, ist `cut` die Original-Adresse: Dann mit derselben Lesefreigabe laden wie
@@ -43,9 +46,13 @@ export function BeyEmblem() {
  * dann das unveränderte Foto statt eines Platzhalters für ein kaputtes Bild.
  */
 export function CutImg({ cut, src, common, onFail }: { cut: string; src: string; common: { alt: string; decoding: 'async'; referrerpolicy: 'no-referrer' }; onFail: () => void }) {
-  return <img src={cut} {...common} crossorigin={cut === src ? 'anonymous' : undefined} onError={onFail} />;
+  return <img {...common} crossorigin={cut === src ? 'anonymous' : undefined} src={cut} onError={onFail} />;
 }
 
+/**
+ * Ladezustand eines Wiki-Fotos: „loading“ bis das Bild wirklich da ist, „failed“ bei Fehler.
+ * Je Bildadresse gemerkt – wechselt die Blade, beginnt es von vorn.
+ */
 export function usePhotoState(src: string | undefined) {
   const [state, setState] = useState<{ src: string; s: 'ok' | 'failed' } | null>(null);
   const status: 'loading' | 'ok' | 'failed' = src && state?.src === src ? state.s : 'loading';
@@ -73,7 +80,7 @@ export function BeyImage({ bladeId, type, size = 'md', alt, zoomable = true }: P
 
   if (img && photo.status !== 'failed') {
     const cls = `bey-img bey-img-${size} has-photo${photo.status === 'loading' ? ' is-loading' : ''}`;
-    const pic = <img src={img.thumb} alt={alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" {...photo.imgProps} />;
+    const pic = <img referrerpolicy="no-referrer" src={img.thumb} alt={alt} loading="lazy" decoding="async" {...photo.imgProps} />;
     if (!zoomable) return <span class={cls}>{pic}</span>;
     return (
       <button type="button" class={`${cls} zoom`} onClick={() => openImage(bladeId)} aria-label={tr('{0}: Bild vergrößern', alt)}>
@@ -125,13 +132,13 @@ export function BladeStage({
     <span class={wrap}>
       <button type="button" class={`stage-photo${photo.status === 'ok' ? ' is-loaded' : ''}`} onClick={() => openImage(blade.id)} aria-label={tr('{0}: Bild vergrößern', name)}>
         <img
+          referrerpolicy="no-referrer"
           src={img.thumb}
           srcset={sharp ? `${img.thumb} 392w, ${largeUrl(img.thumb)} 700w` : undefined}
           sizes={sharp ? '(max-width: 380px) 148px, 176px' : undefined}
           alt={name}
           loading="lazy"
           decoding="async"
-          referrerpolicy="no-referrer"
           {...photo.imgProps}
         />
       </button>
@@ -192,9 +199,9 @@ export function BladePhoto({
     pic = (
       <img
         key="try"
-        src={src}
         {...common}
         crossorigin="anonymous"
+        src={src}
         loading="lazy"
         onLoad={(e) => void cutoutFromImage(e.currentTarget, src).then(() => alive.current && redraw((n) => n + 1))}
         onError={() => setNoAccess(src)}
@@ -204,8 +211,8 @@ export function BladePhoto({
     pic = (
       <img
         key="round"
-        src={src}
         {...common}
+        src={src}
         loading="lazy"
         {...plain.imgProps}
         onLoad={() => {

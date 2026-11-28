@@ -23,7 +23,7 @@ function PartPhoto({ src, alt, size, fallback, zoom }: PhotoProps) {
   const { openImage } = useApp();
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (src && failedSrc !== src) {
-    const pic = <img src={src} alt={zoom ? '' : alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => setFailedSrc(src)} />;
+    const pic = <img referrerpolicy="no-referrer" src={src} alt={zoom ? '' : alt} loading="lazy" decoding="async" onError={() => setFailedSrc(src)} />;
     if (!zoom) return <span class={`bit-img bit-img-${size}`}>{pic}</span>;
     return (
       <button
@@ -77,9 +77,9 @@ function CardPhoto({ src, kind, cutout, fallback }: { src?: string; kind: 'ratch
     pic = (
       <img
         key="try"
-        src={src}
         {...common}
         crossorigin="anonymous"
+        src={src}
         loading="lazy"
         onLoad={(e) => void cutoutFromImage(e.currentTarget, src, cutout).then(() => alive.current && redraw((n) => n + 1))}
         onError={() => setNoAccess(src)}
@@ -89,8 +89,8 @@ function CardPhoto({ src, kind, cutout, fallback }: { src?: string; kind: 'ratch
     pic = (
       <img
         key="plate"
-        src={src}
         {...common}
+        src={src}
         loading="lazy"
         {...plain.imgProps}
         onLoad={() => {
