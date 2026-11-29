@@ -2456,6 +2456,21 @@ html, .live { background-color: var(--night); }
 .tile.pick .tile-name { max-width: 100%; margin-top: 2px; }
 .tile.pick .tile-count { top: 8px; right: 8px; padding: 2px 6px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .14); color: var(--text); font: 600 11px var(--font); }
 .picker-body .muted.center { padding: var(--s-7) 0; }
+/* Karte mit Lupe: Die Karte füllt ihre Zelle; die Lupe (Großansicht des Fotos) sitzt oben links – oben rechts steht
+   der Zähler. Sichtbar 30 px, Trefferfläche 44 px. */
+.pick-cell { position: relative; display: grid; min-width: 0; }
+.pick-zoom {
+  position: absolute; z-index: 2; top: 6px; left: 6px; width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14); background: rgba(9, 9, 13, .64); color: var(--text);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); cursor: zoom-in;
+  transition: transform var(--dur-1) var(--ease), background var(--dur-2) var(--ease);
+}
+.pick-zoom::after { content: ''; position: absolute; inset: -7px; }
+.pick-zoom .lucide { width: 15px; height: 15px; }
+.pick-zoom:hover { background: rgba(9, 9, 13, .82); }
+.pick-zoom:active { transform: scale(.92); }
+.pick-zoom:focus-visible { outline: 2px solid var(--x-red); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pick-zoom { transition: none; } }
 
 /* Querformat: Suche und Filter nebeneinander, Chips flach */
 @media (max-height: 480px) {
@@ -2959,11 +2974,11 @@ html.phone-landscape .rotate-hint {
 .picker-page.is-side[data-dir="-1"] { left: calc(-100% - 24px); }
 .picker-page.is-parked { visibility: hidden; pointer-events: none; }
 /* Der Anfang der Nachbarseiten ist immer fertig – genau der kommt beim Wischen herein. */
-.picker-page.is-side .tile.pick:nth-child(-n + 12) { content-visibility: visible; }
+.picker-page.is-side .pick-cell:nth-child(-n + 12) { content-visibility: visible; }
 /* Karten außerhalb des sichtbaren Bereichs überspringt der Browser beim Zeichnen – beim Blättern und Scrollen wird so
    nur gemalt, was zu sehen ist. Höhe bis zum ersten Zeichnen geschätzt, danach gemerkt (`auto`), damit nichts springt. */
-.picker-page .tile.pick { content-visibility: auto; contain-intrinsic-size: auto 120px auto 181px; }
-.picker-page .grid-ratchets .tile.pick { contain-intrinsic-size: auto 90px auto 140px; }
+.picker-page .pick-cell { content-visibility: auto; contain-intrinsic-size: auto 120px auto 181px; }
+.picker-page .grid-ratchets .pick-cell { contain-intrinsic-size: auto 90px auto 140px; }
 .picker-page .grid-bits .tile.pick { contain-intrinsic-size: auto 110px auto 155px; }
 
 /* ---- Wischen zum Löschen (components/SwipeRow.tsx, lib/swipeRow.ts) ----

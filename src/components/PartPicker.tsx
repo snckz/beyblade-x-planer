@@ -12,7 +12,8 @@ import { useApp } from '../lib/context';
 import { BitName } from './ui';
 import { filterRatchets, heightLabel, ratchetHeights, teethGroups, type TeethGroup } from '../lib/ratchetFilter';
 import { attachCategorySwipe, type SwipeHandle } from '../lib/categorySwipe';
-import { ChevronRight, Cog, Link2, MoveVertical, Plus, RotateCcw, Scale, Search, Shield, Swords, Timer, X } from 'lucide-preact';
+import { ChevronRight, Cog, Link2, MoveVertical, Plus, RotateCcw, Scale, Search, Shield, Swords, Timer, X, ZoomIn } from 'lucide-preact';
+import type { ComponentChildren } from 'preact';
 
 type Kind = 'blade' | 'ratchet' | 'bit';
 
@@ -454,7 +455,26 @@ export function setProgressiveForTests(first: number | null, chunk = 4): void {
  * Eine Seite: Karten einer Kategorie (mit Suche und Ratchet-Höhe) oder der passende leere Zustand.
  * Gemerkt (memo): Beim Blättern ändert sich nur, welche Seite sichtbar ist – die Seiten selbst werden nicht neu berechnet.
  */
+/**
+ * Eine Karte der Auswahl. Antippen der Karte wählt das Teil; die Lupe oben links öffnet die Großansicht des Fotos –
+ * so lässt sich ein Teil genauer ansehen, ohne das Fenster zu verlassen. Ohne Foto keine Lupe.
+ * Die Lupe liegt neben der Karte (nicht darin): Ein Knopf darf keinen Knopf enthalten.
+ */
+function PickCell({ zoom, label, children }: { zoom?: () => void; label: string; children: ComponentChildren }) {
+  return (
+    <div class="pick-cell">
+      {children}
+      {zoom && (
+        <button type="button" class="pick-zoom" aria-label={tr('{0}: Bild vergrößern', label)} onClick={zoom}>
+          <ZoomIn aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 const PickerPage = memo(function PickerPage({ kind, cat, query, height, value, counts, blades, ratchets, bits, onPick, onReset, isBusy }: PageProps) {
+  const { images, openImage } = useApp();
   const q = normalize(query);
   const match = (s: string) => !q || normalize(s).includes(q);
   const count = (id: string) => counts?.get(id);
@@ -470,27 +490,29 @@ const PickerPage = memo(function PickerPage({ kind, cat, query, height, value, c
         {list.map((b) => {
           const TypeIcon = TYPE_ICON[b.type];
           return (
-            <button key={b.id} type="button" class={`tile pick blade-card aura-${b.type}${b.id === value ? ' selected' : ''}`} onClick={() => onPick(b.id)} aria-pressed={b.id === value}>
-              <span class="blade-card-art">
-                <BladePhoto blade={b} alt="" variant="card" />
-              </span>
-              <span class="tile-name">{displayName(b)}</span>
-              {/* Zweitname nur während der Suche – er erklärt, warum die Karte gefunden wurde */}
-              {q && otherName(b) && <span class="pick-alt">{b.name}</span>}
-              <span class="blade-card-badges">
-                <span class="mini-badge">{b.line}</span>
-                <span class={`mini-badge mini-badge-type type-fg-${b.type}`}>
-                  <TypeIcon aria-hidden="true" />
-                  {TYPE_LABEL[b.type]}
+            <PickCell key={b.id} label={displayName(b)} zoom={images.blades[b.id] ? () => openImage(b.id, 'blade') : undefined}>
+              <button type="button" class={`tile pick blade-card aura-${b.type}${b.id === value ? ' selected' : ''}`} onClick={() => onPick(b.id)} aria-pressed={b.id === value}>
+                <span class="blade-card-art">
+                  <BladePhoto blade={b} alt="" variant="card" />
                 </span>
-                {b.spin === 'left' && (
-                  <span class="mini-badge mini-badge-icon" role="img" aria-label={tr('Linksdreher')}>
-                    <RotateCcw aria-hidden="true" />
+                <span class="tile-name">{displayName(b)}</span>
+                {/* Zweitname nur während der Suche – er erklärt, warum die Karte gefunden wurde */}
+                {q && otherName(b) && <span class="pick-alt">{b.name}</span>}
+                <span class="blade-card-badges">
+                  <span class="mini-badge">{b.line}</span>
+                  <span class={`mini-badge mini-badge-type type-fg-${b.type}`}>
+                    <TypeIcon aria-hidden="true" />
+                    {TYPE_LABEL[b.type]}
                   </span>
-                )}
-              </span>
-              {count(b.id) ? <span class="tile-count">{count(b.id)}×</span> : null}
-            </button>
+                  {b.spin === 'left' && (
+                    <span class="mini-badge mini-badge-icon" role="img" aria-label={tr('Linksdreher')}>
+                      <RotateCcw aria-hidden="true" />
+                    </span>
+                  )}
+                </span>
+                {count(b.id) ? <span class="tile-count">{count(b.id)}×</span> : null}
+              </button>
+            </PickCell>
           );
         })}
       </div>
@@ -519,26 +541,28 @@ const PickerPage = memo(function PickerPage({ kind, cat, query, height, value, c
     return (
       <div class="grid grid-ratchets">
         {list.map((r) => (
-          <button key={r.id} type="button" class={`tile pick part-card ratchet-card${r.id === value ? ' selected' : ''}`} onClick={() => onPick(r.id)} aria-pressed={r.id === value}>
-            <span class="part-card-art">
-              <RatchetImage ratchet={r} size="card" />
-            </span>
-            <span class="tile-name part-card-code">{r.id}</span>
-            <span class="part-card-facts">
-              <span>
-                <Cog aria-hidden="true" />
-                {teeth(r.contacts)}
+          <PickCell key={r.id} label={`Ratchet ${r.id}`} zoom={images.ratchets?.[r.id] ? () => openImage(r.id, 'ratchet') : undefined}>
+            <button type="button" class={`tile pick part-card ratchet-card${r.id === value ? ' selected' : ''}`} onClick={() => onPick(r.id)} aria-pressed={r.id === value}>
+              <span class="part-card-art">
+                <RatchetImage ratchet={r} size="card" />
               </span>
-              {r.heightMm != null && (
+              <span class="tile-name part-card-code">{r.id}</span>
+              <span class="part-card-facts">
                 <span>
-                  <MoveVertical aria-hidden="true" />
-                  <span class="sr-only">{tr('Höhe')} </span>
-                  {heightMm(r.heightMm)}
+                  <Cog aria-hidden="true" />
+                  {teeth(r.contacts)}
                 </span>
-              )}
-            </span>
-            {count(r.id) ? <span class="tile-count">{count(r.id)}×</span> : null}
-          </button>
+                {r.heightMm != null && (
+                  <span>
+                    <MoveVertical aria-hidden="true" />
+                    <span class="sr-only">{tr('Höhe')} </span>
+                    {heightMm(r.heightMm)}
+                  </span>
+                )}
+              </span>
+              {count(r.id) ? <span class="tile-count">{count(r.id)}×</span> : null}
+            </button>
+          </PickCell>
         ))}
       </div>
     );
@@ -551,18 +575,20 @@ const PickerPage = memo(function PickerPage({ kind, cat, query, height, value, c
       {list.map((b) => {
         const TypeIcon = TYPE_ICON[b.type];
         return (
-          <button key={b.id} type="button" class={`tile pick part-card bit-card aura-${b.type}${b.id === value ? ' selected' : ''}`} onClick={() => onPick(b.id)} aria-pressed={b.id === value}>
-            <span class="part-card-art">
-              <BitImage bit={b} size="card" />
-            </span>
-            <span class="tile-name part-card-code">{b.id}</span>
-            <span class="part-card-name">{b.name}</span>
-            <span class={`mini-badge mini-badge-type type-fg-${b.type}`}>
-              <TypeIcon aria-hidden="true" />
-              {TYPE_LABEL[b.type]}
-            </span>
-            {count(b.id) ? <span class="tile-count">{count(b.id)}×</span> : null}
-          </button>
+          <PickCell key={b.id} label={`Bit ${b.id}`} zoom={images.bits?.[b.id] ? () => openImage(b.id, 'bit') : undefined}>
+            <button type="button" class={`tile pick part-card bit-card aura-${b.type}${b.id === value ? ' selected' : ''}`} onClick={() => onPick(b.id)} aria-pressed={b.id === value}>
+              <span class="part-card-art">
+                <BitImage bit={b} size="card" />
+              </span>
+              <span class="tile-name part-card-code">{b.id}</span>
+              <span class="part-card-name">{b.name}</span>
+              <span class={`mini-badge mini-badge-type type-fg-${b.type}`}>
+                <TypeIcon aria-hidden="true" />
+                {TYPE_LABEL[b.type]}
+              </span>
+              {count(b.id) ? <span class="tile-count">{count(b.id)}×</span> : null}
+            </button>
+          </PickCell>
         );
       })}
     </div>
