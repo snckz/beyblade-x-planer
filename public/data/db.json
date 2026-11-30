@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-11-30",
   "blades": [
     {
       "id": "DranSword",
@@ -95,6 +95,7 @@
       "type": "defense",
       "spin": "right",
       "verified": true,
+      "note": "Kleiner Durchmesser mit Metall nach innen gebündelt – der tiefe, mittige Schwerpunkt hält ihn stabil in der Stadionmitte.",
       "weightG": 32.7,
       "hasbroName": "Horn Rhino",
       "hasbroNameAuto": true
@@ -149,6 +150,7 @@
       "spin": "right",
       "verified": true,
       "hasbroName": "Sting Unicorn",
+      "note": "Asymmetrische Klinge mit zwei sehr unterschiedlichen Seiten, die Angriff und Verteidigung verbindet.",
       "weightG": 33.4
     },
     {
@@ -159,6 +161,7 @@
       "spin": "right",
       "verified": true,
       "hasbroName": "Cowl Sphinx",
+      "note": "Neun kurze Klingen in Serienschlag-Form, die gegnerische Treffer verteilen und zurückwerfen.",
       "weightG": 32.7
     },
     {
@@ -296,6 +299,7 @@
       "type": "attack",
       "spin": "right",
       "verified": true,
+      "note": "Flache Klinge für Aufwärtsschläge aus tiefer Position, die unter die Deckung des Gegners greift.",
       "weightG": 37.6,
       "hasbroName": "Scale Shark",
       "hasbroNameAuto": true
@@ -307,6 +311,7 @@
       "type": "stamina",
       "spin": "right",
       "verified": true,
+      "note": "Kreisrunde Klinge mit 60 feinen Zacken für lange Ausdauer; passt nur auf einfache Ratchets.",
       "weightG": 37.7,
       "hasbroName": "Mirage Clock",
       "hasbroNameAuto": true
