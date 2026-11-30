@@ -7,7 +7,9 @@ import type { BeyEvent, Database, MetaFeed } from '../lib/types';
 import { wishReleases } from '../lib/reminders';
 import { downloadIcs } from '../lib/ics';
 import type { UserState } from '../lib/storage';
-import { exportState, importState } from '../lib/storage';
+import { importState } from '../lib/storage';
+import { backupStatus, loadBackupMark, markBackedUp, saveBackupFile, shouldRemind } from '../lib/backup';
+import { BackupHint, BackupState } from './BackupNotice';
 import { ownedParts, purchaseCodes } from '../lib/data';
 import { Empty, Section, TypeChip } from './ui';
 import { LanguageSetting } from './LanguagePrompt';
@@ -17,7 +19,7 @@ import { Advisor } from './Advisor';
 import { ShopMode } from './ShopMode';
 import { PhotoCheck } from './PhotoCheck';
 import { AddProducts } from './AddProducts';
-import { isAndroidBrowser, saveBlob } from '../lib/download';
+import { isAndroidBrowser } from '../lib/download';
 import { Showcase } from './Showcase';
 import { nb } from '../lib/analysis';
 import { convert, groupKey, priceHint, sumPrices, yen } from '../lib/price';
@@ -38,6 +40,9 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
   const parts = useMemo(() => ownedParts(db, state.owned), [db, state.owned]);
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
+  // Zuletzt als Datei gesicherter Stand – daraus ergibt sich, ob und wie viel seitdem ungesichert ist
+  const [backupMark, setBackupMark] = useState(loadBackupMark);
+  const backup = useMemo(() => backupStatus(state, backupMark), [state, backupMark]);
   const [transfer, setTransfer] = useState(false);
   const [shop, setShop] = useState(false);
   const [photo, setPhoto] = useState(false);
@@ -123,9 +128,13 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
     }));
   };
 
-  const doExport = () => {
-    const blob = new Blob([exportState(state)], { type: 'application/json' });
-    void saveBlob(blob, `beyblade-sammlung-${new Date().toISOString().slice(0, 10)}.json`);
+  // Direkt aus dem Tipp heraus: Das Teilen-Menü (iPhone) öffnet sich nur dann.
+  const doExport = async () => {
+    const saved = state;
+    const result = await saveBackupFile(saved);
+    if (result === 'cancelled') return setMsg(tr('Sicherung abgebrochen – es wurde nichts gespeichert.'));
+    setBackupMark(markBackedUp(saved));
+    setMsg(tr('Sicherung erstellt. Heb die Datei gut auf.'));
   };
 
   const doImport = async (file: File | undefined) => {
@@ -182,6 +191,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
         </span>
         <ChevronRight class="check-cta-go" aria-hidden="true" />
       </button>
+      {shouldRemind(backup) && <BackupHint status={backup} onBackup={() => void doExport()} />}
       {showcase && <Showcase db={db} state={state} onClose={() => setShowcase(false)} />}
       {adding && <AddProducts db={db} state={state} update={update} onClose={() => setAdding(false)} />}
       {photo && <PhotoCheck db={db} state={state} update={update} meta={meta} onClose={() => setPhoto(false)} />}
@@ -386,12 +396,14 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
 
       <Section title={tr('Sichern')}>
         <div class="card">
+          <BackupState status={backup} />
           <p class="muted">{tr('Deine Daten liegen auf diesem Gerät. Übertrag sie per QR-Code auf ein anderes Gerät oder sichere sie als Datei.')}</p>
+          <p class="muted">{tr('Wenn du die App vom Home-Bildschirm entfernst oder die Website-Daten löschst, löscht das Gerät auch diese Daten. Sichere vorher als Datei.')}</p>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" onClick={() => setTransfer(true)}>
               {tr('Auf anderes Gerät')}
             </button>
-            <button type="button" class="btn" onClick={doExport}>
+            <button type="button" class="btn" onClick={() => void doExport()}>
               {tr('Exportieren')}
             </button>
             <button type="button" class="btn" onClick={() => fileRef.current?.click()}>
@@ -429,6 +441,8 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
           icon={FileDown}
           onConfirm={() => {
             update(() => pendingImport);
+            // Der eingespielte Stand liegt als Datei vor – er gilt damit als gesichert
+            setBackupMark(markBackedUp(pendingImport));
             setMsg(tr('Import erfolgreich.'));
           }}
           onClose={() => setPendingImport(null)}

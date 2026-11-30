@@ -2335,6 +2335,17 @@ html, .live { background-color: var(--night); }
 
 /* Kauf-Check: der eine Einstieg in der Sammlung (scannen, fotografieren, eintippen) */
 .check-cta { gap: var(--s-3); padding: var(--s-3); }
+
+/* Erinnerung an die Sicherung: ruhige Zeile unter dem Kauf-Check – Bernstein wie die übrigen Hinweise, kein zweites Rot */
+.backup-hint { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); border-radius: 22px; background: var(--surface); border: 1px solid var(--hair); }
+.backup-hint > .lucide { flex: none; box-sizing: content-box; width: 22px; height: 22px; padding: 11px; border-radius: 16px; color: var(--balance); background: rgba(245, 197, 66, .12); }
+.backup-hint > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.backup-hint strong { font-size: 15.5px; line-height: 1.25; font-weight: 650; text-wrap: balance; }
+.backup-hint small { font-size: 13px; line-height: 1.35; color: var(--text-2); }
+.backup-hint .btn { flex: none; }
+@media (max-width: 359px) { .backup-hint { flex-wrap: wrap; } .backup-hint .btn { flex: 1 1 100%; } }
+.backup-state { margin: 0 0 var(--s-2); font-size: 14.5px; font-weight: 600; color: var(--text); }
+.backup-state.is-open { color: var(--balance); }
 .check-cta svg:first-child { stroke: #fff; background: var(--x-red); box-shadow: 0 10px 22px -10px rgba(242, 41, 58, .9); }
 .check-cta > span { flex: 1; min-width: 0; }
 .check-cta strong { font-size: 18px; line-height: 1.15; }

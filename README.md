@@ -96,6 +96,16 @@ npm run check      # Typecheck, Lint, Datenprüfung, Tests, Build
 - Zahlen und Datumsangaben richten sich nach `NUM_LOCALE` / `DATE_LOCALE`.
 - Die Sprache steht für die Laufzeit fest (viele Texte sind Konstanten); ein Wechsel lädt die App neu. Das englische Wörterbuch ist ein eigener Programmteil und wird nur für Englisch geladen.
 
+## Sicherung der eigenen Daten
+
+Sammlung, Kombos, Deck und Kämpfe liegen nur im Speicher des Browsers (`bxplaner:v1`). Ein Update der App lässt sie in Ruhe. Weg sind sie, wenn die App vom Home-Bildschirm entfernt wird oder die Website-Daten gelöscht werden – die einzige Kopie außerhalb ist die exportierte Datei.
+
+- `src/lib/backup.ts` merkt sich den zuletzt als Datei gesicherten Stand (`bxplaner:backup`, eigener Schlüssel, steht nicht in der Sicherungsdatei) und zählt, was sich seitdem geändert hat (`countChanges`).
+- In der Sammlung erinnert `BackupHint`, wenn noch nie gesichert wurde, ab drei ungesicherten Änderungen oder wenn die Sicherung eine Woche alt ist (`shouldRemind`). Im Bereich „Sichern“ steht der Stand immer (`BackupState`).
+- „Jetzt sichern“ und „Exportieren“ schreiben dieselbe Datei (`saveBackupFile`): Wo das Teilen-Menü Dateien annimmt (iPhone), geht sie dorthin und die App erfährt, ob gesichert oder abgebrochen wurde; sonst als Download bzw. über die Android-App.
+- Von selbst kann eine Web-App keine Datei ablegen – ganz automatisch ginge es nur mit einem Abgleich über einen Server. Den gibt es bewusst nicht.
+- Eine eingespielte Datei gilt als gesichert.
+
 ## App-Icon
 
 Das Icon ist ein fertiges Bild und überall randlos. Am Motiv selbst wird nichts verändert.

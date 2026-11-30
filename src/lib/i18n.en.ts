@@ -832,6 +832,19 @@ export const EN: Record<string, string> = {
   '{0} von {1} möglichen Kreiseln hast du schon.': 'You already own {0} of the {1} possible Beys.',
   'Nächste Packung scannen': 'Scan next pack',
   'Scannen, fotografieren oder eintippen – sofort Bewertung': 'Scan, photograph or type – rated right away',
+  '1 Änderung seit der letzten Sicherung': '1 change since the last backup',
+  '{0} Änderungen seit der letzten Sicherung': '{0} changes since the last backup',
+  '1 Änderung seitdem.': '1 change since then.',
+  '{0} Änderungen seitdem.': '{0} changes since then.',
+  'Noch keine Sicherung': 'No backup yet',
+  'Die Sammlung liegt nur auf diesem Gerät.': 'Your collection is stored on this device only.',
+  'Jetzt sichern': 'Back up now',
+  'Noch nie gesichert.': 'Never backed up.',
+  'Zuletzt gesichert: {0}. Alles gesichert.': 'Last backup: {0}. Everything is backed up.',
+  'Zuletzt gesichert: {0}.': 'Last backup: {0}.',
+  'Sicherung abgebrochen – es wurde nichts gespeichert.': 'Backup cancelled – nothing was saved.',
+  'Sicherung erstellt. Heb die Datei gut auf.': 'Backup created. Keep the file somewhere safe.',
+  'Wenn du die App vom Home-Bildschirm entfernst oder die Website-Daten löschst, löscht das Gerät auch diese Daten. Sichere vorher als Datei.': 'If you remove the app from the home screen or clear the website data, the device deletes this data too. Back up to a file first.',
 };
 
 // Texte aus den Daten (Notizen zu Teilen und Produkten, Termine). Neue Datentexte erscheinen auf Deutsch, bis hier ein
