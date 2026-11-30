@@ -591,7 +591,8 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
     <div class="stack-sm">
       <div class={`card glass photo-result o-${overall}`}>
         <div class="shop-top">
-          {blade && <BeyImage bladeId={blade.id} type={blade.type} size="md" alt="" zoomable={false} />}
+          {/* Antippen vergrößert das Foto (wie im Lexikon) – beim Abwägen will man den Kreisel sehen */}
+          {blade && <BeyImage bladeId={blade.id} type={blade.type} size="md" alt={displayName(blade)} />}
           <div class="row-main">
             <span class="eyebrow">{isRandom ? tr('{0} · Random Booster', groupKey(product)) : product.code}</span>
             <span class="row-title">

@@ -1,6 +1,6 @@
 // Kauf-Check: Navigationsstapel (Zurück, Neuer Check, Schließen) und Rückmeldungen der Erkennung.
 // Die Erkennung selbst ist hier ersetzt (eigene Tests in packRecognition.test.ts); geprüft wird, was die Oberfläche daraus macht.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/preact';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -39,6 +39,8 @@ beforeEach(() => {
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as never;
 });
 afterEach(cleanup);
+// Länger als die Schließ-Animation (CLOSE_MS = 180 in lib/useModal.ts): Deren Timer darf nicht erst nach Testende laufen.
+afterAll(() => new Promise((resolve) => setTimeout(resolve, 400)));
 
 describe('Kauf-Check: Navigation', () => {
   it('Suche → Ergebnis → Zurück: Eingabe mit Suchtext, Kauf-Check bleibt offen', async () => {
