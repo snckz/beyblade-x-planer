@@ -1,6 +1,6 @@
 {
-  "_hinweis": "Barcodes (EAN-13) auf Packungen → Artikelnummer. Damit erkennt der Scan eine Packung beim ersten Mal, ohne dass man sie zuordnen muss. Nur Einträge aufnehmen, bei denen ein Händler Barcode und Artikelnummer (oder den vollen Produktnamen) zusammen nennt – nichts raten, nichts aus anderen Nummern ableiten. product = Produktnummer aus db.json; bei Sets und Random Boostern die Nummer der Packung ohne Unternummer (G0197 statt G0197-01, BX-24 statt BX-24-03). Takara-Tomy-Barcodes stammen von japanischen Händlern; ob Packungen aus anderen Ländern denselben Barcode tragen, ist nicht geprüft. Selbst zugeordnete Barcodes in der App haben Vorrang.",
-  "updatedAt": "2026-11-28",
+  "_hinweis": "Barcodes (EAN-13) auf Packungen → Artikelnummer. Damit erkennt der Scan eine Packung beim ersten Mal, ohne dass man sie zuordnen muss. Nur Einträge aufnehmen, bei denen ein Händler Barcode und Artikelnummer (oder den vollen Produktnamen) zusammen nennt – nichts raten, nichts aus anderen Nummern ableiten. product = Produktnummer aus db.json; bei Sets und Random Boostern die Nummer der Packung ohne Unternummer (G0197 statt G0197-01, BX-24 statt BX-24-03). Sonderausgaben mit der Nummer 00 (z. B. BX-00-SP) stehen mit ihrer eigenen Nummer aus db.json in der Liste – dort hat jede Packung einen eigenen Barcode. Takara-Tomy-Barcodes stammen überwiegend von japanischen Händlern. Ein Händler in Malaysia (toysrus.com.my) nennt für BX-05, BX-06 und CX-06 dieselben Barcodes; für weitere Länder ist das nicht geprüft. Selbst zugeordnete Barcodes in der App haben Vorrang.",
+  "updatedAt": "2026-11-30",
   "sources": {
     "toys-shop.gr": "https://www.toys-shop.gr/el/s/55-beyblade – Produktseiten nennen „EAN13“ und die Hersteller-Nr.",
     "collectibleshunters.it": "https://collectibleshunters.it/collections/beyblade – Produktdaten nennen Barcode und „Codice prodotto“.",
@@ -11,7 +11,12 @@
     "turascandinavia.com": "https://www.turascandinavia.com – Sortimentsseiten nennen je Packung Artikelnummer (z. B. G1677EU40) und EAN.",
     "gedistribuzione.com": "https://www.gedistribuzione.com – Produktseiten nennen den Namen (meist mit Hasbro-Nummer in Klammern) und „EAN“. G1543 steht dort als „GALE WYVERN SWORD DRAN“; yeppon.it führt dieselbe Nummer bei G1543ES0.",
     "galaxus.ch": "https://www.galaxus.ch – Produktseite nennt die GTIN und in der Beschreibung die enthaltenen Kreisel (Cowl Sphinx 1-80GF & Crest Leon 7-60GN).",
-    "giodicart.it": "https://en.giodicart.it – Produktseite nennt Namen („Knife Shinobi 4-80HN Keel Shark“) und EAN."
+    "giodicart.it": "https://en.giodicart.it – Produktseite nennt Namen („Knife Shinobi 4-80HN Keel Shark“) und EAN.",
+    "japan-figure.com": "https://japan-figure.com – Produktseiten nennen die Produktnummer im Titel (z. B. „BX-05 Booster Wizard Arrow 4-80B“) und führen die JAN als Artikelnummer („retailer_item_id“). Gegengeprüft an BX-05, BX-06 (toysrus.com.my), CX-12 (outland.no) und CX-13 (hlj.com).",
+    "toysrus.com.my": "https://www.toysrus.com.my – Produktseiten nennen die Produktnummer im Titel (z. B. „CX-06 Random Booster Fox Brush Select“), „Barcode“ und „Manufacturer #“. Händler in Malaysia: dieselben Barcodes wie bei japanischen Händlern (geprüft an BX-05, BX-06).",
+    "outland.no": "https://www.outland.no – Produktseiten nennen die Produktnummer im Titel (z. B. „CX-14 Starter Nightfortress GV8-70UN“) und führen die JAN als „Varenummer“.",
+    "shopforgeek.com": "https://www.shopforgeek.com – Produktseiten nennen den Namen, „EAN“ und als „SKU“ die Hasbro-Nummer (z. B. G2733ES0).",
+    "rarewaves.com": "https://www.rarewaves.com – Produktseiten nennen den vollen Namen (z. B. „Beyblade X Keel Shark 3-60LF Top Booster Pack Set“) und den Barcode; er steht auch in der Adresse der Produktseite."
   },
   "barcodes": {
     "5010996256607": {
@@ -561,6 +566,98 @@
     "5010996259318": {
       "product": "G0190",
       "source": "giodicart.it"
+    },
+    "4904810910497": {
+      "product": "BX-05",
+      "source": "japan-figure.com"
+    },
+    "4904810910480": {
+      "product": "BX-06",
+      "source": "japan-figure.com"
+    },
+    "4904810080763": {
+      "product": "BX-54",
+      "source": "japan-figure.com"
+    },
+    "4904810077602": {
+      "product": "BX-55",
+      "source": "japan-figure.com"
+    },
+    "4904810939566": {
+      "product": "UX-12",
+      "source": "japan-figure.com"
+    },
+    "4904810073741": {
+      "product": "UX-22",
+      "source": "japan-figure.com"
+    },
+    "4904810956969": {
+      "product": "CX-06",
+      "source": "toysrus.com.my"
+    },
+    "4904810096153": {
+      "product": "CX-12",
+      "source": "japan-figure.com"
+    },
+    "4904810097266": {
+      "product": "CX-14",
+      "source": "outland.no"
+    },
+    "4904810097280": {
+      "product": "CX-16",
+      "source": "japan-figure.com"
+    },
+    "4904810080626": {
+      "product": "CX-19",
+      "source": "japan-figure.com"
+    },
+    "4904810096504": {
+      "product": "BX-00-SP",
+      "source": "japan-figure.com"
+    },
+    "4904810080640": {
+      "product": "CX-00-11",
+      "source": "japan-figure.com"
+    },
+    "5010996295040": {
+      "product": "G1537",
+      "source": "rarewaves.com"
+    },
+    "5010996257000": {
+      "product": "G0194",
+      "source": "rarewaves.com"
+    },
+    "5010996404954": {
+      "product": "G2733",
+      "source": "shopforgeek.com"
+    },
+    "5010996404961": {
+      "product": "G2735",
+      "source": "shopforgeek.com"
+    },
+    "5010996385307": {
+      "product": "G2740",
+      "source": "shopforgeek.com"
+    },
+    "5010996384409": {
+      "product": "G2755",
+      "source": "shopforgeek.com"
+    },
+    "5010996385109": {
+      "product": "G2218",
+      "source": "shopforgeek.com"
+    },
+    "5010996257055": {
+      "product": "G0284",
+      "source": "rarewaves.com"
+    },
+    "5010996295088": {
+      "product": "G1539",
+      "source": "rarewaves.com"
+    },
+    "5010996257123": {
+      "product": "F9583",
+      "source": "asmodee.co.uk"
     }
   }
 }

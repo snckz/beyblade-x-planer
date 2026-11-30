@@ -76,7 +76,16 @@ describe('mitgelieferte Barcodes', () => {
     // Jeder Takara-Tomy-Barcode beginnt mit der Herstellernummer 4904810 und zeigt auf ein BX-/UX-/CX-Produkt
     const takara = Object.entries(feed.barcodes).filter(([gtin]) => gtin.startsWith('4904810'));
     expect(takara.length).toBeGreaterThanOrEqual(60);
-    for (const [, entry] of takara) expect(entry.product).toMatch(/^(BX|UX|CX)-\d+$/);
+    // Packungsnummer ohne Unternummer. Ausnahme: Sonderausgaben mit der Nummer 00 – dort trägt jede Packung einen
+    // eigenen Barcode und steht mit ihrer eigenen Nummer aus db.json in der Liste (nie ein Random Booster oder Set).
+    for (const [, entry] of takara) {
+      expect(entry.product).toMatch(/^(BX|UX|CX)-(\d+|00-[A-Z0-9]+)$/);
+      if (/-00-/.test(entry.product)) expect(db.products.find((x) => x.code === entry.product)?.kind).toMatch(/^(starter|booster)$/);
+    }
+    expect(known['4904810096504']).toBe('BX-00-SP'); // Sonderausgabe: genau diese Packung
+    expect(known['4904810910497']).toBe('BX-05'); // Booster
+    expect(known['4904810956969']).toBe('CX-06-01'); // Random Booster: erster Eintrag der Packung
+    expect(packProduct(db.products, 'CX-06')!.kind).toBe('random-booster');
     for (const [gtin, entry] of Object.entries(feed.barcodes)) if (/^(BX|UX|CX)-/.test(entry.product)) expect(gtin.startsWith('4904810')).toBe(true);
     // Stadien erkennt die App nirgends als Kauf – sie stehen nicht in der Liste
     expect(Object.values(feed.barcodes).some((e) => db.products.find((p) => p.code === e.product)?.kind === 'stadium')).toBe(false);
