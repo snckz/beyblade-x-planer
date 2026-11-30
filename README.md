@@ -96,6 +96,16 @@ npm run check      # Typecheck, Lint, Datenprüfung, Tests, Build
 - Zahlen und Datumsangaben richten sich nach `NUM_LOCALE` / `DATE_LOCALE`.
 - Die Sprache steht für die Laufzeit fest (viele Texte sind Konstanten); ein Wechsel lädt die App neu. Das englische Wörterbuch ist ein eigener Programmteil und wird nur für Englisch geladen.
 
+## App-Icon
+
+Das Icon ist ein fertiges Bild und überall randlos. Am Motiv selbst wird nichts verändert.
+
+- `public/icons/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`: Motiv zugeschnitten und verkleinert – iPhone und Browser runden die Ecken selbst ab.
+- `public/icons/icon-maskable-512.png`: für runde Masken (Android-Startbildschirm der Web-App). Das Motiv füllt 70 % der Kante und liegt damit ganz im sicheren Bereich (Kreis mit 80 % Durchmesser). Der Hintergrund läuft bis zum Rand weiter; er ist aus der unteren Bildhälfte gewonnen (Lichtspuren, ohne Schriftzug), leicht weichgezeichnet.
+- `android/app/src/main/res/mipmap-*/`: `ic_launcher.png` wie fürs iPhone, `ic_launcher_foreground.png` wie das maskierbare Icon mit dem Motiv auf 54 % der Kante (sicher sichtbar ist dort ein Kreis mit 66/108 der Kante).
+- Bei einem neuen Icon die Nummer in `?v=…` in `index.html` und `manifest.webmanifest` gemeinsam erhöhen und `CACHE` in `public/sw.js` hochzählen. `tests/appIcon.test.ts` prüft Dateien, Größen und die Nummer.
+- Ein Icon auf dem iPhone-Home-Bildschirm ändert sich nicht von selbst: Es wird beim Hinzufügen festgelegt.
+
 ## Daten pflegen
 
 - `public/data/db.json` – Teile und Produkte. Wird aus `scripts/seed-db.mjs` erzeugt (`node scripts/seed-db.mjs`), dort neue Produkte eintragen.

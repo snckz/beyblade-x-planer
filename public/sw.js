@@ -2,7 +2,7 @@
 // - Beim Installieren werden index.html, die gehashten Build-Dateien und die Daten vorab gecacht.
 // - Seiten und Daten: Netzwerk zuerst (neue Versionen sofort), offline die letzte Version.
 // - Gehashte Assets: Cache zuerst; veraltete Assets werden beim Aktivieren aufgeräumt.
-const CACHE = 'xplaner-v13';
+const CACHE = 'xplaner-v14';
 // Wird beim Build durch eine Kennung der Build-Dateien ersetzt (vite.config.ts): jede neue Version
 // ändert sw.js, damit der Browser den Service Worker neu installiert und die neuen Dateien vorab speichert.
 const BUILD = 'dev';
