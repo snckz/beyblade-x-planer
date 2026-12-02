@@ -29,8 +29,31 @@ export const lang: Lang = storedLang() ?? 'de';
 export const NUM_LOCALE = lang === 'en' ? 'en-GB' : 'de-DE';
 export const DATE_LOCALE = lang === 'en' ? 'en-GB' : 'de-AT';
 
+// Formatierer je Einstellung einmal anlegen und merken: Das Anlegen kostet ein Vielfaches des Formatierens, und
+// Listen formatieren je Zeile (Preise, Termine). `toLocaleString` mit Optionen legt jedes Mal einen neuen an.
+const numberFormats = new Map<string, Intl.NumberFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** Zahl in der gewählten Sprache: `fmtNum(2321)` → „2.321“. Optionen wie bei `toLocaleString`. */
+export function fmtNum(n: number, options?: Intl.NumberFormatOptions): string {
+  const key = options ? JSON.stringify(options) : '';
+  let f = numberFormats.get(key);
+  if (!f) numberFormats.set(key, (f = new Intl.NumberFormat(NUM_LOCALE, options)));
+  return f.format(n);
+}
+
+/** Datum in der gewählten Sprache. Optionen wie bei `toLocaleDateString`; ohne Optionen Tag, Monat und Jahr in Ziffern. */
+export function fmtDate(d: Date, options?: Intl.DateTimeFormatOptions): string {
+  // Ungültiges Datum: wie `toLocaleDateString` einen Text liefern statt eines Fehlers
+  if (Number.isNaN(d.getTime())) return String(d);
+  const key = options ? JSON.stringify(options) : '';
+  let f = dateFormats.get(key);
+  if (!f) dateFormats.set(key, (f = new Intl.DateTimeFormat(DATE_LOCALE, options)));
+  return f.format(d);
+}
+
 /** Dezimalzahl mit fester Stellenzahl in der gewählten Sprache: 3,5 bzw. 3.5 */
-export const dec = (n: number, digits = 1) => n.toLocaleString(NUM_LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+export const dec = (n: number, digits = 1) => fmtNum(n, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 let dict: Record<string, string> | null = null;
 let dataDict: Record<string, string> = {};

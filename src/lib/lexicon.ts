@@ -1,4 +1,4 @@
-import { tr, NUM_LOCALE } from './i18n';
+import { tr, fmtNum } from './i18n';
 import type { Bit, Ratchet } from './types';
 import { TYPE_LABEL } from './analysis';
 
@@ -49,7 +49,7 @@ export function bitText(bit: Bit): string {
 }
 
 /** Höhe in Millimetern mit Komma und einer Nachkommastelle („6,0“) */
-const mm = (h: number | null | undefined) => (h == null ? '?' : h.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const mm = (h: number | null | undefined) => (h == null ? '?' : fmtNum(h, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export function ratchetText(r: Ratchet): string {
   if (r.contacts === null) return tr('Sonderform ohne klassische Zacken, {0} mm hoch.', mm(r.heightMm));

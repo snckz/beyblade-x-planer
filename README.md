@@ -76,7 +76,8 @@ Es gibt zwei Wege. Der erste ist der einfachere.
 - **Neuheiten-Radar:** GitHub Action durchsucht täglich das Beyblade Wiki nach neuen Produktnummern und zeigt Treffer im News-Tab.
 - **Wischen:** Zwischen den Hauptseiten (Kombo, Lexikon, Battle, Termine, Sammlung) blättert man mit einem Wisch nach links oder rechts – mit denselben Werten wie in den Auswahlfenstern (`src/lib/categorySwipe.ts`, `src/components/TabPager.tsx`). Im Lexikon blättert der Wisch oben (Titel, Leiste, Suche) die Hauptseiten und unten auf der Liste die Unterseiten Karten, Blades, Bits, Ratchets, Begriffe; an der ersten und letzten Unterseite geht es zur nächsten Hauptseite weiter. Alle Werte fürs Wischen und für die Fenster stehen zum Übernehmen in andere Apps in [`docs/wischen-und-fenster.md`](docs/wischen-und-fenster.md).
 - **Sprache:** Deutsch oder Englisch. Beim ersten Start wird einmal gefragt, später lässt sich die Sprache unter Sammlung → Sprache ändern.
-- **Offline:** Nach dem ersten Öffnen funktioniert die App auch ohne Internet.
+- **Offline:** Nach dem ersten Öffnen funktioniert die App auch ohne Internet. Bei schwachem Netz startet sie nach kurzer Wartezeit mit dem zuletzt gespeicherten Stand und holt Neues im Hintergrund nach.
+- **Leistung:** Was Start, Seitenwechsel und Fenster flüssig hält – samt Messwerten und den Regeln für spätere Änderungen – steht in [`docs/leistung.md`](docs/leistung.md).
 
 Daten zur Sammlung bleiben lokal auf dem Gerät (localStorage).
 

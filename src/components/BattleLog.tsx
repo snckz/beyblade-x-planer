@@ -1,4 +1,4 @@
-import { tr, DATE_LOCALE } from '../lib/i18n';
+import { tr, fmtDate } from '../lib/i18n';
 import { displayName } from '../lib/names';
 import { useState } from 'preact/hooks';
 import type { Combo, Database } from '../lib/types';
@@ -157,7 +157,7 @@ export function BattleLog({ db, state, update }: Props) {
                         {label(db, m.mine)} <span class="muted">{tr('vs')}</span> {label(db, m.opp)}
                       </span>
                       <span class="row-sub">
-                        {m.won ? tr('Sieg') : tr('Niederlage')} {tr('per')} {FINISH[m.finish].label} · {new Date(m.date).toLocaleDateString(DATE_LOCALE)}
+                        {m.won ? tr('Sieg') : tr('Niederlage')} {tr('per')} {FINISH[m.finish].label} · {fmtDate(new Date(m.date))}
                       </span>
                     </div>
                   </SwipeRow>

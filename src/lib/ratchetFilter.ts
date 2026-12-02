@@ -1,4 +1,4 @@
-import { tr, NUM_LOCALE } from './i18n';
+import { tr, fmtNum } from './i18n';
 import type { Ratchet } from './types';
 
 /**
@@ -22,7 +22,7 @@ export const ratchetHeights = (ratchets: Ratchet[]): number[] =>
   [...new Set(ratchets.map((r) => r.heightMm).filter((h): h is number => typeof h === 'number'))].sort((a, b) => a - b);
 
 /** Höhe mit deutschem Komma, z. B. „6,0 mm“. */
-export const heightLabel = (mm: number) => `${mm.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm`;
+export const heightLabel = (mm: number) => `${fmtNum(mm, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm`;
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 

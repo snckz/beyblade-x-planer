@@ -1,4 +1,4 @@
-import { tr, NUM_LOCALE } from '../lib/i18n';
+import { tr, fmtNum } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Database, MetaFeed } from '../lib/types';
 import type { UserState } from '../lib/storage';
@@ -69,7 +69,7 @@ export function Advisor({ db, state, update, meta }: Props) {
       const on = o.codes.some((c) => s.wishlist.includes(c));
       return { ...s, wishlist: on ? s.wishlist.filter((c) => !o.codes.includes(c)) : [...s.wishlist, o.code] };
     });
-  const pts = (n: number) => `+${n.toLocaleString(NUM_LOCALE, { maximumFractionDigits: 1 })}`;
+  const pts = (n: number) => `+${fmtNum(n, { maximumFractionDigits: 1 })}`;
 
   return (
     <Section title={tr('Kaufberater')}>
@@ -122,7 +122,7 @@ export function Advisor({ db, state, update, meta }: Props) {
                               <strong>{pts(o.gain)} {tr('Punkte')}</strong> {tr('fürs Deck')}
                             </>
                           )}
-                          {v !== null && sort === 'value' && <span class="muted"> · {v.toLocaleString(NUM_LOCALE, { maximumFractionDigits: 1 })} {tr('pro 1.000 ¥')}</span>}
+                          {v !== null && sort === 'value' && <span class="muted"> · {fmtNum(v, { maximumFractionDigits: 1 })} {tr('pro 1.000 ¥')}</span>}
                         </span>
                         {o.meta && (
                           <span class={`meta-tag${o.meta.share >= META_TOP ? ' top' : ''}`}>

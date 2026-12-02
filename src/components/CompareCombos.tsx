@@ -1,4 +1,4 @@
-import { tr, NUM_LOCALE } from '../lib/i18n';
+import { tr, fmtNum } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Combo, Database } from '../lib/types';
 import { matchup, toBey } from '../lib/battle';
@@ -46,7 +46,7 @@ export function CompareCombos({ db, initial, openSignal = 0 }: { db: Database; i
       ]
     : [];
   // Millimeter immer mit einer Nachkommastelle („6,0 mm“ wie in der Auswahl)
-  const fmt = (v: number | null, unit = '') => (v === null ? '–' : `${v.toLocaleString(NUM_LOCALE, unit === ' mm' ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : undefined)}${unit}`);
+  const fmt = (v: number | null, unit = '') => (v === null ? '–' : `${fmtNum(v, unit === ' mm' ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : undefined)}${unit}`);
   const better = (r: Row, side: 'a' | 'b') => {
     if (r.a === null || r.b === null || r.a === r.b || r.higherIsBetter === false) return false;
     return side === 'a' ? r.a > r.b : r.b > r.a;

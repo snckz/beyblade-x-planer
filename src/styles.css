@@ -583,9 +583,22 @@ button.bit-img:active { transform: scale(.95); }
 .bcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; position: relative; }
 .stepper-sm button { width: 28px; height: 28px; font-size: 16px; }
 .stepper-sm span { min-width: 18px; font-size: 13px; }
+/* Tippfläche der kleinen Zähler größer als der sichtbare Knopf (44 px hoch, außen etwas breiter): Der Daumen trifft
+   „−“ und „+“ sonst leicht daneben. Am Aussehen ändert sich nichts. */
+/* min-width: Ohne das Abschneiden dürfte der Zähler in einer schmalen Karte nicht mehr nachgeben – so bleibt es wie zuvor. */
+.stepper-sm { overflow: visible; min-width: 0; }
+.stepper-sm button { position: relative; }
+.stepper-sm button:first-child { border-radius: 9px 0 0 9px; }
+.stepper-sm button:last-child { border-radius: 0 9px 9px 0; }
+.stepper-sm button::after { content: ''; position: absolute; inset: -8px 0; }
+.stepper-sm button:first-child::after { left: -4px; }
+.stepper-sm button:last-child::after { right: -8px; }
 .bcard.got { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px color-mix(in srgb, var(--rc) 50%, transparent), 0 10px 28px rgba(0, 0, 0, .35); }
 @keyframes shine { 0%, 100% { background-position: 120% 0; } 50% { background-position: -20% 0; } }
 @media (prefers-reduced-motion: reduce) { .bcard::after { animation: none; } }
+/* Der Glanz ruht, wo ihn niemand sieht: auf den fertig gebauten Nachbarseiten und unter einem offenen Fenster.
+   Er läuft sonst ununterbrochen weiter und der Browser rechnet für unsichtbare Karten jedes Bild neu. */
+.tab-page.is-side .bcard::after, .modal-open .bcard::after { animation-play-state: paused; }
 
 /* Wunschliste */
 .wish-card { display: grid; gap: 10px; }

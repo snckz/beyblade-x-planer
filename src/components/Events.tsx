@@ -1,4 +1,4 @@
-import { tr, DATE_LOCALE, trData, lang } from '../lib/i18n';
+import { tr, fmtDate, trData, lang } from '../lib/i18n';
 import { displayName } from '../lib/names';
 import type { BeyEvent, Database, NewsFeed } from '../lib/types';
 import { BladeStage } from './BeyImage';
@@ -40,7 +40,7 @@ function dateRange(e: BeyEvent) {
   // Deutsch: 12.12.–13.12.2026 · Englisch: 12 Dec – 13 Dec 2026
   const fmt = (s: string, withYear: boolean) => {
     const [y, m, d] = s.split('-');
-    if (lang === 'en') return new Date(`${s}T12:00:00`).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
+    if (lang === 'en') return fmtDate(new Date(`${s}T12:00:00`), { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
     return withYear ? `${d}.${m}.${y}` : `${d}.${m}.`;
   };
   return e.endDate && e.endDate !== e.date ? `${fmt(e.date, false)}–${fmt(e.endDate, true)}` : fmt(e.date, true);
@@ -81,7 +81,7 @@ export function Events({ db, events, news, state, update, active = true }: Props
   const rest = upcoming.slice(1);
   const months = new Map<string, BeyEvent[]>();
   for (const e of rest) {
-    const key = new Date(e.date + 'T00:00:00').toLocaleDateString(DATE_LOCALE, { month: 'long', year: 'numeric' });
+    const key = fmtDate(new Date(e.date + 'T00:00:00'), { month: 'long', year: 'numeric' });
     months.set(key, [...(months.get(key) ?? []), e]);
   }
 
@@ -125,7 +125,7 @@ export function Events({ db, events, news, state, update, active = true }: Props
       <li key={e.id} class={`tl-item kind-${e.kind}`}>
         <div class="tl-date">
           <span class="event-day">{e.date.slice(8, 10)}</span>
-          <span class="event-mon">{new Date(e.date + 'T00:00:00').toLocaleDateString(DATE_LOCALE, { month: 'short' })}</span>
+          <span class="event-mon">{fmtDate(new Date(e.date + 'T00:00:00'), { month: 'short' })}</span>
         </div>
         <div class="tl-body">
           <span class="event-kind">
@@ -254,7 +254,7 @@ export function Events({ db, events, news, state, update, active = true }: Props
       )}
       {hasEuro && rates && (
         <p class="fineprint rate-note">
-          {tr('Euro-Beträge sind ungefähre Umrechnungen der japanischen Listenpreise (')}{trData(rates.source)} {tr('vom')} {new Date(`${rates.date}T12:00:00`).toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' })}{tr(') – keine Ladenpreise.')}
+          {tr('Euro-Beträge sind ungefähre Umrechnungen der japanischen Listenpreise (')}{trData(rates.source)} {tr('vom')} {fmtDate(new Date(`${rates.date}T12:00:00`), { day: '2-digit', month: '2-digit', year: 'numeric' })}{tr(') – keine Ladenpreise.')}
         </p>
       )}
       {past.length > 0 && (

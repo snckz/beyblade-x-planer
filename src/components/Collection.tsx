@@ -1,4 +1,4 @@
-import { tr, NUM_LOCALE, DATE_LOCALE } from '../lib/i18n';
+import { tr, fmtNum, fmtDate } from '../lib/i18n';
 import { displayName, displayProductName, regionLabel } from '../lib/names';
 import { BladePhoto } from './BeyImage';
 import { BitImage, RatchetImage } from './BitImage';
@@ -67,11 +67,11 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
   const wishProducts = state.wishlist.map((c) => db.products.find((p) => p.code === c)).filter((p): p is (typeof db.products)[number] => !!p);
   const wishSum = sumPrices(wishProducts);
   const wishConv = convert(wishSum.jpy, rates);
-  const fmt = (n: number) => new Intl.NumberFormat(NUM_LOCALE, { maximumFractionDigits: 0 }).format(n);
+  const fmt = (n: number) => fmtNum(n, { maximumFractionDigits: 0 });
   const releases = wishReleases(db, state, events);
   const releaseOf = (code: string) => releases.find((r) => r.product.code === code);
   const upcoming = releases.filter((r) => r.status === 'upcoming');
-  const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short' });
+  const dayMonth = (d: string) => fmtDate(new Date(`${d}T12:00:00`), { day: 'numeric', month: 'short' });
   const toCalendar = () =>
     downloadIcs(
       upcoming.map((r) => ({
@@ -326,7 +326,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
                       </span>
                       {rel && (
                         <span class={`release-tag ${rel.status}`}>
-                          {rel.status === 'new' ? tr('Neu erschienen ({0})', fmtDate(rel.date)) : rel.days === 0 ? tr('Erscheint heute') : tr('Erscheint am {0}', fmtDate(rel.date))}
+                          {rel.status === 'new' ? tr('Neu erschienen ({0})', dayMonth(rel.date)) : rel.days === 0 ? tr('Erscheint heute') : tr('Erscheint am {0}', dayMonth(rel.date))}
                         </span>
                       )}
                     </div>
@@ -359,7 +359,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
             )}
             <p class="fineprint">
               {tr('Japan-Verkaufspreis (Takara Tomy) laut Beyblade Wiki')}{wishSum.missing ? tr(', {0} ohne Preis', wishSum.missing) : ''}{tr('. In Thailand und Europa (Hasbro) weichen die Preise ab – als grober Richtwert zum Vergleichen.')}
-              {rates && tr(' Kurs: EZB vom {0}.', new Date(`${rates.date}T12:00:00`).toLocaleDateString(DATE_LOCALE))}
+              {rates && tr(' Kurs: EZB vom {0}.', fmtDate(new Date(`${rates.date}T12:00:00`)))}
             </p>
           </div>
         ) : (

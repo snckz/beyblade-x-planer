@@ -1,8 +1,12 @@
 import { render } from 'preact';
 import { loadLang, tr } from './lib/i18n';
 import { watchPhoneOrientation } from './lib/orientation';
+import { startDataRequests } from './lib/earlyData';
 import './fonts.css';
 import './styles.css';
+
+// Die Daten gleich anfordern: Sie laden, während Sprache und App geladen werden (lib/earlyData.ts).
+startDataRequests();
 
 // Erst die Sprache, dann die App: Viele Texte sind Konstanten und werden beim Laden der Programmteile festgelegt.
 // Für Deutsch ist nichts zu laden; für Englisch kommt vorher das Wörterbuch (lib/i18n.ts).

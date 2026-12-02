@@ -1,6 +1,6 @@
 import { tr, trData } from '../lib/i18n';
 import { displayName, otherName } from '../lib/names';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { BeyType, Database } from '../lib/types';
 import type { UserState } from '../lib/storage';
 import { TYPE_LABEL } from '../lib/analysis';
@@ -10,7 +10,7 @@ import { BladePhoto } from './BeyImage';
 import { useApp } from '../lib/context';
 import { bitText, ratchetText, TERMS } from '../lib/lexicon';
 import { CardAlbum } from './CardAlbum';
-import { TabPager } from './TabPager';
+import { NEIGHBOR_DELAY_MS, TabPager } from './TabPager';
 import { useProgressive } from '../lib/useProgressive';
 import { BitImage, RatchetImage } from './BitImage';
 import type { ComponentChildren } from 'preact';
@@ -100,6 +100,16 @@ export function Lexikon({ db, state, update, active = true }: Props) {
     const by = hidden();
     if (by > 0) window.scrollTo({ top: window.scrollY - by });
   }, [view]);
+  // Nachbar-Unterseiten (fürs Wischen) gibt es nur auf der sichtbaren Hauptseite – und erst kurz nachdem sie sichtbar
+  // wurde: Sonst entstünde die nächste Unterseite im selben Moment wie der Wechsel der Hauptseite und bremste ihn.
+  // Doppelte Wartezeit: Dazwischen baut der Hauptseiten-Pager seine eigenen Nachbarn – nicht alles auf einmal.
+  const [prebuild, setPrebuild] = useState(false);
+  useEffect(() => {
+    if (!active) return void setPrebuild(false);
+    const timer = window.setTimeout(() => setPrebuild(true), NEIGHBOR_DELAY_MS * 2);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+
   const [query, setQuery] = useState('');
   const [type, setType] = useState<BeyType | ''>('');
 
@@ -298,7 +308,7 @@ export function Lexikon({ db, state, update, active = true }: Props) {
         tabs={VIEWS}
         current={view}
         render={pane}
-        canPrebuild={() => active}
+        canPrebuild={() => active && prebuild}
         onChange={swipeTo}
         onPreview={setPreview}
         swipeArea="#main"

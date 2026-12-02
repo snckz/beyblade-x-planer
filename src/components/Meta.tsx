@@ -1,4 +1,4 @@
-import { tr, DATE_LOCALE, trData } from '../lib/i18n';
+import { tr, fmtDate, trData } from '../lib/i18n';
 import { displayName } from '../lib/names';
 import type { Database, MetaFeed, MetaTrend } from '../lib/types';
 import type { UserState } from '../lib/storage';
@@ -22,7 +22,7 @@ const TREND: Record<MetaTrend, { label: string; cls: string }> = {
   steady: { label: tr('stabil'), cls: 'trend-steady' },
 };
 
-const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+const date = (d: string) => fmtDate(new Date(`${d}T12:00:00`), { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Turnier-Meta: welche Kombos gerade gewinnen – mit „Bauen“ und „Als Gegner laden“. */
 export function Meta({ db, meta, update, onBuild }: Props) {

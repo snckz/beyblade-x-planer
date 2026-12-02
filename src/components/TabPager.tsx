@@ -5,7 +5,7 @@ import { blocksTabSwipe, registerSubPager, rowOwnsStep, subPagerOwnsStep } from 
 import { pauseCutouts } from '../lib/cutout';
 
 /** Wartezeit nach dem Start bzw. einem Seitenwechsel, bevor die Nachbarseiten gebaut werden (ms) */
-const NEIGHBOR_DELAY_MS = 250;
+export const NEIGHBOR_DELAY_MS = 250;
 /** So lange dürfen Nachbarseiten nach einer Änderung auf ihren neuen Stand warten (ms) */
 const REFRESH_MS = 500;
 

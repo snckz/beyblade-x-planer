@@ -1,6 +1,7 @@
 // Service Worker: App läuft nach dem ersten Besuch auch offline.
 // - Beim Installieren werden index.html, die gehashten Build-Dateien und die Daten vorab gecacht.
-// - Seiten und Daten: Netzwerk zuerst (neue Versionen sofort), offline die letzte Version.
+// - Seiten und Daten: Netzwerk zuerst (neue Versionen sofort), offline die letzte Version. Antwortet das Netz nicht
+//   zügig, startet die App mit der gespeicherten Version; die Antwort wird trotzdem gespeichert (nächster Start).
 // - Gehashte Assets: Cache zuerst; veraltete Assets werden beim Aktivieren aufgeräumt.
 const CACHE = 'xplaner-v14';
 // Wird beim Build durch eine Kennung der Build-Dateien ersetzt (vite.config.ts): jede neue Version
@@ -70,11 +71,32 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(cleanup().then(() => self.clients.claim()));
 });
 
-/** Netzwerk zuerst, aber bei schwachem Netz nach `ms` die gespeicherte Version zeigen (Netz aktualisiert im Hintergrund). */
-function networkFirst(event, req, key, ms = 3500) {
+// Wartezeiten aufs Netz, bevor die gespeicherte Version antwortet (ms). Bei gutem Netz kommt die Antwort lange vorher.
+/** Seite (index.html) */
+const PAGE_WAIT_MS = 1800;
+/** Daten (data/*.json) */
+const DATA_WAIT_MS = 1500;
+/** Seite und Daten, kurz nachdem das Netz schon eine Wartezeit überschritten hat: nicht noch einmal so lange warten */
+const SLOW_WAIT_MS = 500;
+/** So lange gilt das Netz nach einer überschrittenen Wartezeit als schwach (ms) */
+const SLOW_FOR_MS = 15000;
+let slowUntil = 0;
+
+/**
+ * Netzwerk zuerst, aber bei schwachem Netz nach `ms` die gespeicherte Version zeigen (Netz aktualisiert im Hintergrund).
+ * Ohne gespeicherte Version wird weiter aufs Netz gewartet.
+ */
+function networkFirst(event, req, key, ms) {
   const cached = () => caches.match(key, { ignoreSearch: true, ignoreVary: true });
-  const net = fetch(req).then((res) => putInCache(key, res, event));
-  const slow = new Promise((r) => setTimeout(r, ms)).then(cached);
+  let answered = false;
+  const net = fetch(req)
+    .finally(() => (answered = true))
+    .then((res) => putInCache(key, res, event));
+  const slow = new Promise((r) => setTimeout(r, Date.now() < slowUntil ? Math.min(ms, SLOW_WAIT_MS) : ms)).then(() => {
+    if (answered) return null;
+    slowUntil = Date.now() + SLOW_FOR_MS;
+    return cached();
+  });
   return Promise.race([net.catch(() => null), slow]).then((res) => res || net.catch(cached).then((r) => r || Response.error()));
 }
 
@@ -93,7 +115,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(networkFirst(event, req, './'));
+    event.respondWith(networkFirst(event, req, './', PAGE_WAIT_MS));
     return;
   }
   if (req.url.includes('/ocr/')) {
@@ -114,7 +136,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (req.url.includes('/data/')) {
-    event.respondWith(networkFirst(event, req, req));
+    event.respondWith(networkFirst(event, req, req, DATA_WAIT_MS));
     return;
   }
   event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => putInCache(req, res, event))));

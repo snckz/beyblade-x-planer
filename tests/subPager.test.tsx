@@ -352,6 +352,27 @@ describe('Lexikon: Unterseiten wischen', () => {
     expect(selected()).toBe('Karten');
   });
 
+  it('wird das Lexikon sichtbar, entstehen die Nachbar-Unterseiten erst kurz danach – nicht im Moment des Seitenwechsels', () => {
+    const pages = () => [...document.querySelectorAll<HTMLElement>('.tab-pager.is-sub > .tab-track > .tab-page')].map((p) => p.dataset.tab);
+    const ui = (active: boolean) => (
+      <main id="main">
+        <Lexikon db={db} state={{ ...EMPTY_STATE }} update={() => {}} active={active} />
+      </main>
+    );
+    // Als Nachbarseite neben einer anderen Hauptseite: nur die aktuelle Unterseite, egal wie lange
+    const view = render(ui(false));
+    later(900);
+    expect(pages()).toEqual(['cards']);
+    // Eingerastet bzw. in der Leiste angetippt: Der Wechsel selbst baut nichts dazu …
+    act(() => view.rerender(ui(true)));
+    expect(pages()).toEqual(['cards']);
+    later(300);
+    expect(pages()).toEqual(['cards']);
+    // … die nächste Unterseite folgt, wenn der Wechsel vorbei ist
+    later(300);
+    expect(pages()).toEqual(['cards', 'blades']);
+  });
+
   it('Tippen auf die Leiste wechselt wie bisher, Suche und Typfilter bleiben über die Unterseiten erhalten', () => {
     render(
       <main id="main">

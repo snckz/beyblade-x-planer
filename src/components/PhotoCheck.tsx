@@ -1,4 +1,4 @@
-import { tr, dec, NUM_LOCALE } from '../lib/i18n';
+import { tr, dec, fmtNum } from '../lib/i18n';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Database, MetaFeed, Product } from '../lib/types';
 import type { ShopPrice, UserState } from '../lib/storage';
@@ -46,7 +46,7 @@ type Level =
 /** Zwischenstände: Sie werden ersetzt statt gestapelt – „Zurück“ landet nie in einer Ladeanzeige oder Fehlermeldung. */
 const TRANSIENT = new Set<Level['k']>(['live', 'working', 'none', 'error']);
 
-const fmt = (n: number) => new Intl.NumberFormat(NUM_LOCALE, { maximumFractionDigits: 0 }).format(n);
+const fmt = (n: number) => fmtNum(n, { maximumFractionDigits: 0 });
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 /**

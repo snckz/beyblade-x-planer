@@ -3,12 +3,11 @@ import { groupKey } from './price';
 import { normalizeGtin, validGtin } from './barcode';
 import type { BarcodeFeed, Blade, Database, EventFeed, ImageIndex, MetaFeed, NewsFeed, Product, Rates } from './types';
 import { normalizeRegister, type IdRegister } from './idRegister';
-
-const base = import.meta.env.BASE_URL;
+import { dataRequest } from './earlyData';
 
 async function getJson<T>(file: string): Promise<T> {
-  // no-cache: Browser fragt neu nach, Service Worker liefert offline die letzte Version.
-  const res = await fetch(`${base}data/${file}`, { cache: 'no-cache' });
+  // Beim Start läuft der Abruf schon (lib/earlyData.ts, angestoßen in main.tsx), sonst beginnt er hier.
+  const res = await dataRequest(file);
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
   return (await res.json()) as T;
 }

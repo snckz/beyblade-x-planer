@@ -1,4 +1,4 @@
-import { tr, dec, NUM_LOCALE, DATE_LOCALE } from '../lib/i18n';
+import { tr, dec, fmtNum, fmtDate } from '../lib/i18n';
 import { useRef, useState } from 'preact/hooks';
 import type { Database, MetaFeed, Product } from '../lib/types';
 import { PhotoCheck } from './PhotoCheck';
@@ -22,7 +22,7 @@ interface Props {
   onClose: () => void;
 }
 
-const fmt = (n: number) => new Intl.NumberFormat(NUM_LOCALE, { maximumFractionDigits: 0 }).format(n);
+const fmt = (n: number) => fmtNum(n, { maximumFractionDigits: 0 });
 
 /**
  * Einkaufsmodus fürs Geschäft: Wunschliste mit Japan-Vergleichspreis in Baht/Euro,
@@ -105,7 +105,7 @@ export function ShopMode({ db, state, update, meta, onClose }: Props) {
           </div>
           {rates ? (
             <p class="fineprint">
-              1 € = {rates.THB.toLocaleString(NUM_LOCALE, { maximumFractionDigits: 2 })} {tr('฿ · Kurs vom')} {new Date(`${rates.date}T12:00:00`).toLocaleDateString(DATE_LOCALE)}
+              1 € = {fmtNum(rates.THB, { maximumFractionDigits: 2 })} {tr('฿ · Kurs vom')} {fmtDate(new Date(`${rates.date}T12:00:00`))}
             </p>
           ) : (
             <p class="fineprint">{tr('Keine Wechselkurse geladen – Vergleich erst nach einmal Online-Öffnen.')}</p>

@@ -1,7 +1,7 @@
 import { tr, canStoreLang, storedLang } from './lib/i18n';
 import { displayName } from './lib/names';
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
-import type { BarcodeFeed, Database, EventFeed, ImageIndex, MetaFeed, NewsFeed, Rates } from './lib/types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { BarcodeFeed, BeyEvent, Database, EventFeed, ImageIndex, MetaFeed, NewsFeed, Rates } from './lib/types';
 import { daysUntil, knownBarcodes, loadBarcodes, loadDatabase, loadEvents, loadIdRegister, loadImages, loadMeta, loadNews, loadRates } from './lib/data';
 import { migrateUserState, type IdRegister } from './lib/idRegister';
 import { loadState, saveState, STORAGE_KEY, type UserState } from './lib/storage';
@@ -18,7 +18,7 @@ import { DetailSheet } from './components/DetailSheet';
 import { IosHint } from './components/IosHint';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UndoToast } from './components/UndoToast';
-import { lazy, Suspense } from 'preact/compat';
+import { lazy, memo, Suspense } from 'preact/compat';
 import { TabPager } from './components/TabPager';
 import { LanguagePrompt } from './components/LanguagePrompt';
 import { rememberTab } from './lib/tabSwipe';
@@ -53,6 +53,11 @@ const Events = lazy(loaders.Events);
 const Collection = lazy(loaders.Collection);
 const PhotoCheck = lazy(loaders.PhotoCheck);
 const preloadAll = () => Promise.all(Object.values(loaders).map((l) => l().catch(() => undefined)));
+// Seiten, denen es gleich ist, ob sie gerade die sichtbare sind: Rastet eine davon nach dem Wischen ein oder wird sie
+// in der Leiste angetippt, zeichnet nur ihr Rahmen neu (MainPage), nicht die ganze Seite.
+const BuilderPage = memo(ComboBuilder);
+const BattlePage = memo(Battle);
+const CollectionPage = memo(Collection);
 
 type Tab = 'builder' | 'parts' | 'battle' | 'events' | 'collection';
 
@@ -109,6 +114,76 @@ const ALIAS: Record<string, Tab> = {
   lexikon: 'parts',
 };
 
+const pageHead = (id: Tab) => {
+  const t = TABS.find((x) => x.id === id)!;
+  return (
+    <div class="page-head">
+      <h1 class="page-title">{t.title}</h1>
+      <span class="x-rail" aria-hidden="true" />
+      <p class="page-sub">{t.kicker}</p>
+    </div>
+  );
+};
+const spinner = () => (
+  <div class="loading" aria-busy="true" aria-label={tr('Lädt')}>
+    <div class="spinner" />
+  </div>
+);
+const storageBanner = (ok: boolean) => !ok && <p class="banner">{tr('Speichern auf diesem Gerät ist blockiert (z. B. privater Modus). Änderungen gehen beim Schließen verloren.')}</p>;
+
+/** Vorgabe für den Kombo-Planer („Im Planer verwenden“, „Bauen“); `key` erzwingt einen frischen Planer */
+interface Preset {
+  bladeId: string;
+  ratchetId?: string;
+  bitId?: string;
+  key: number;
+}
+
+interface MainPageProps {
+  id: Tab;
+  /** die sichtbare Seite; Nachbarseiten liegen fürs Wischen fertig daneben */
+  active: boolean;
+  db: Database;
+  state: UserState;
+  update: (fn: (s: UserState) => UserState) => void;
+  preset: Preset | null;
+  meta: MetaFeed | null;
+  events: BeyEvent[];
+  news: NewsFeed;
+  storageOk: boolean;
+  go: (t: Tab) => void;
+  buildCombo: (bladeId: string, ratchetId: string | undefined, bitId: string) => void;
+}
+
+/**
+ * Eine Hauptseite samt Kopf.
+ * Gemerkt (memo): Sie zeichnet nur neu, wenn sich etwas ändert, das sie zeigt. Öffnet sich ein Fenster über der Seite
+ * (Steckbrief, Großansicht, Kauf-Check) oder wechselt beim Wischen nur die Markierung in der Leiste, bleibt sie stehen –
+ * sonst würde bei jedem dieser Schritte die ganze Seite darunter neu berechnet.
+ * Alle Eigenschaften müssen deshalb gleich bleiben, solange sich ihr Inhalt nicht ändert (keine neuen Funktionen je Aufruf).
+ */
+const MainPage = memo(function MainPage({ id, active, db, state, update, preset, meta, events, news, storageOk, go, buildCombo }: MainPageProps) {
+  const goToBuilder = useCallback(() => go('builder'), [go]);
+  return (
+    <>
+      {pageHead(id)}
+      {active && storageBanner(storageOk)}
+      {active && <IosHint hasData={Object.keys(state.owned).length > 0 || state.combos.length > 0} />}
+      <ErrorBoundary>
+        <Suspense fallback={active ? spinner() : null}>
+          {id === 'builder' && (
+            <BuilderPage key={preset?.key ?? 0} db={db} state={state} update={update} presetBladeId={preset?.bladeId} presetRatchetId={preset?.ratchetId} presetBitId={preset?.bitId} presetKey={preset?.key} meta={meta} />
+          )}
+          {id === 'parts' && <Lexikon db={db} state={state} update={update} active={active} />}
+          {id === 'battle' && <BattlePage db={db} state={state} update={update} goToBuilder={goToBuilder} meta={meta} onBuild={buildCombo} />}
+          {id === 'events' && <Events db={db} events={events} news={news} state={state} update={update} active={active} />}
+          {id === 'collection' && <CollectionPage events={events} db={db} state={state} update={update} meta={meta} />}
+        </Suspense>
+      </ErrorBoundary>
+    </>
+  );
+});
+
 function readTab(): Tab {
   const raw = window.location.hash.slice(1);
   const h = (ALIAS[raw] ?? raw) as Tab;
@@ -142,12 +217,7 @@ export function App() {
   const [storageOk, setStorageOk] = useState(true);
   const [detail, setDetail] = useState<string | null>(null);
   const [zoom, setZoom] = useState<{ id: string; kind: ImageKind } | null>(null);
-  const [preset, setPreset] = useState<{
-    bladeId: string;
-    ratchetId?: string;
-    bitId?: string;
-    key: number;
-  } | null>(null);
+  const [preset, setPreset] = useState<Preset | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -262,8 +332,12 @@ export function App() {
   );
   const hasbroNames = true; // englische (Hasbro-)Namen überall, Takara-Name daneben
   const bladeName = useCallback((b: { name: string; hasbroName?: string }) => displayName(b), []);
-  const owned = state.owned;
-  const ownedCount = useCallback((code: string) => owned[code] ?? 0, [owned]);
+  // Gleichbleibende Funktion, die immer den aktuellen Stand liest. So bleibt der Kontext bei jedem „+“ derselbe –
+  // sonst zeichnen alle Bausteine, die ihn nutzen (jedes Foto, auch auf den Nachbarseiten), sofort neu.
+  // Wer die Anzahl anzeigt, zeichnet ohnehin neu: Er hängt über `state` bzw. direkt an der App.
+  const ownedRef = useRef(state.owned);
+  ownedRef.current = state.owned;
+  const ownedCount = useCallback((code: string) => ownedRef.current[code] ?? 0, []);
   // Mitgelieferte Barcodes, auf die Produkte der Datenbank aufgelöst (der Kauf-Check erkennt Packungen damit sofort)
   const barcodes = useMemo(() => (db ? knownBarcodes(barcodeFeed, db.products) : {}), [barcodeFeed, db]);
   const ctx = useMemo(
@@ -288,40 +362,9 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const spinner = (
-    <div class="loading" aria-busy="true" aria-label={tr('Lädt')}>
-      <div class="spinner" />
-    </div>
-  );
-  const storageBanner = !storageOk && <p class="banner">{tr('Speichern auf diesem Gerät ist blockiert (z. B. privater Modus). Änderungen gehen beim Schließen verloren.')}</p>;
-  const pageHead = (id: Tab) => {
-    const t = TABS.find((x) => x.id === id)!;
-    return (
-      <div class="page-head">
-        <h1 class="page-title">{t.title}</h1>
-        <span class="x-rail" aria-hidden="true" />
-        <p class="page-sub">{t.kicker}</p>
-      </div>
-    );
-  };
-  /** Eine Hauptseite samt Kopf. `active`: die sichtbare Seite; Nachbarseiten liegen fürs Wischen fertig daneben. */
+  /** Eine Hauptseite (siehe MainPage). `active`: die sichtbare Seite; Nachbarseiten liegen fürs Wischen fertig daneben. */
   const renderPage = (data: Database, id: Tab, active: boolean) => (
-    <>
-      {pageHead(id)}
-      {active && storageBanner}
-      {active && <IosHint hasData={Object.keys(state.owned).length > 0 || state.combos.length > 0} />}
-      <ErrorBoundary>
-        <Suspense fallback={active ? spinner : null}>
-          {id === 'builder' && (
-            <ComboBuilder key={preset?.key ?? 0} db={data} state={state} update={update} presetBladeId={preset?.bladeId} presetRatchetId={preset?.ratchetId} presetBitId={preset?.bitId} presetKey={preset?.key} meta={meta} />
-          )}
-          {id === 'parts' && <Lexikon db={data} state={state} update={update} active={active} />}
-          {id === 'battle' && <Battle db={data} state={state} update={update} goToBuilder={() => go('builder')} meta={meta} onBuild={buildCombo} />}
-          {id === 'events' && <Events db={data} events={events.events} news={news} state={state} update={update} active={active} />}
-          {id === 'collection' && <Collection events={events.events} db={data} state={state} update={update} meta={meta} />}
-        </Suspense>
-      </ErrorBoundary>
-    </>
+    <MainPage id={id} active={active} db={data} state={state} update={update} preset={preset} meta={meta} events={events.events} news={news} storageOk={storageOk} go={go} buildCombo={buildCombo} />
   );
 
   const navLink = (t: (typeof TABS)[number], withIcon: boolean) => (
@@ -369,7 +412,7 @@ export function App() {
           {error || !db ? (
             <>
               {pageHead(tab)}
-              {storageBanner}
+              {storageBanner(storageOk)}
               {error ? (
                 <div class="card glass error" role="alert">
                   <p>{error}</p>
@@ -378,7 +421,7 @@ export function App() {
                   </button>
                 </div>
               ) : (
-                spinner
+                spinner()
               )}
             </>
           ) : (

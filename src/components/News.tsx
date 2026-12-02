@@ -1,4 +1,4 @@
-import { tr, DATE_LOCALE } from '../lib/i18n';
+import { tr, fmtDate } from '../lib/i18n';
 import { useEffect, useRef } from 'preact/hooks';
 import type { NewsFeed } from '../lib/types';
 import type { UserState } from '../lib/storage';
@@ -12,7 +12,7 @@ interface Props {
   active?: boolean;
 }
 
-const fmt = (iso: string) => new Date(iso).toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
+const fmt = (iso: string) => fmtDate(new Date(iso), { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export function News({ news, state, update, active = true }: Props) {
   // „neu“-Markierung aus dem Stand beim Öffnen des Tabs, damit sie während des Lesens sichtbar bleibt.
