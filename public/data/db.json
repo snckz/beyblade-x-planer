@@ -234,7 +234,9 @@
       "verified": true,
       "note": "Limitierte Neuauflage des Metal-Fight-Klassikers für Beyblade X.",
       "wikiTitle": "StormPegasis 3-70RA",
-      "weightG": null
+      "weightG": null,
+      "hasbroName": "Storm Pegasus",
+      "hasbroNameAuto": true
     },
     {
       "id": "DranBuster",
@@ -6894,6 +6896,21 @@
       "verified": true,
       "imported": true,
       "source": "https://beyblade.fandom.com/wiki/Meteoroid_Dragoon_3-70J"
+    },
+    {
+      "code": "G4704",
+      "name": "Booster Storm Pegasus 3-70RA",
+      "hasbroName": "Booster Storm Pegasus 3-70RA",
+      "kind": "booster",
+      "bladeId": "StormPegasus",
+      "ratchetId": "3-70",
+      "bitId": "RA",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 12.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Storm_Pegasus_3-70RA"
     }
   ]
 }
