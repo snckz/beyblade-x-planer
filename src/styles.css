@@ -3519,3 +3519,25 @@ button.lex-row-art { cursor: zoom-in; }
 .tabbar a.on svg { stroke: var(--x-red); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--x-red) 70%, transparent)); }
 .tabbar a.on .tab-label { font-weight: 700; }
 .tabbar a.on .dot-count { box-shadow: 0 0 0 2px #15151a; }
+
+/* ---- Deck: Kreisel antippen → Eintrag (DeckSlotSheet) ---- */
+/* Foto und Text der Deck-Zeile sind ein Knopf; er übernimmt Abstand und Aufbau der Zeile. */
+.deck-open {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: inherit; margin: 0; padding: 0; border: 0; border-radius: var(--r-md);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+.deck-open:active { opacity: .72; transform: scale(.985); }
+.deck-open .row-title .lucide { width: 13px; height: 13px; margin-left: 6px; color: var(--text-3); vertical-align: -.05em; }
+@media (prefers-reduced-motion: reduce) { .deck-open { transition: none; } .deck-open:active { transform: none; } }
+
+.slot-sheet { max-width: 480px; }
+.slot-body { display: grid; gap: var(--s-4); padding: var(--s-2) var(--s-5) calc(var(--s-5) + var(--safe-b) + var(--kb, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+.slot-head { display: grid; justify-items: start; gap: 4px; }
+.slot-title { margin: 0; font: 800 italic 24px/1.1 var(--font); letter-spacing: -.025em; color: #fff; }
+.slot-sub { margin: 0; font-size: 14.5px; color: var(--text-2); }
+.slot-head .saved-badges { margin-top: var(--s-1); }
+.slot-body .combo-parts { margin: 0; }
+/* Im Eintrag ist Platz: die Teile etwas größer als in der Leiste des Kombo-Planers */
+.slot-body .combo-part-art { width: 64px; height: 64px; }
+.slot-body .confirm-actions { margin-top: 0; }

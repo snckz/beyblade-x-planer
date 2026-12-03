@@ -845,6 +845,9 @@ export const EN: Record<string, string> = {
   'Sicherung abgebrochen – es wurde nichts gespeichert.': 'Backup cancelled – nothing was saved.',
   'Sicherung erstellt. Heb die Datei gut auf.': 'Backup created. Keep the file somewhere safe.',
   'Wenn du die App vom Home-Bildschirm entfernst oder die Website-Daten löschst, löscht das Gerät auch diese Daten. Sichere vorher als Datei.': 'If you remove the app from the home screen or clear the website data, the device deletes this data too. Back up to a file first.',
+  'Kreisel {0}': 'Bey {0}',
+  '{0}: umbenennen und Teile ansehen': '{0}: rename and view parts',
+  'Diese Kombo enthält Teile, die die App nicht kennt.': 'This combo contains parts the app does not know.',
 };
 
 // Texte aus den Daten (Notizen zu Teilen und Produkten, Termine). Neue Datentexte erscheinen auf Deutsch, bis hier ein

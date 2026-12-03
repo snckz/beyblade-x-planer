@@ -10,7 +10,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '../lib/context';
 import { deckFile, renderDeckImage } from '../lib/deckImage';
 import { DeckExportSheet } from './DeckExportSheet';
-import { Check, ChevronDown, ChevronUp, Share } from 'lucide-preact';
+import { DeckSlotSheet } from './DeckSlotSheet';
+import { Check, ChevronDown, ChevronUp, Pencil, Share } from 'lucide-preact';
 
 interface Props {
   db: Database;
@@ -54,6 +55,11 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
       setSharing(false);
     }
   };
+
+  // Antippen eines Kreisels öffnet seinen Eintrag: umbenennen und Teile ansehen (DeckSlotSheet)
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openAt = openId ? combos.findIndex((c) => c.id === openId) : -1;
+  const rename = (id: string, name: string | undefined) => update((s) => ({ ...s, combos: s.combos.map((c) => (c.id === id ? { ...c, name } : c)) }));
 
   const move = (i: number, dir: -1 | 1) =>
     update((s) => {
@@ -104,25 +110,32 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
           {combos.map((c, i) => {
             const r = resolveCombo(db, c);
             const a = r ? analyze(r) : null;
+            const title = c.name ?? (a ? nb(a.label) : tr('Unbekannte Teile'));
             return (
               <li key={c.id} class={`card deck-slot ${a ? `type-edge-${a.type}` : ''}`}>
                 <span class="slot-no">{i + 1}</span>
-                {r && a && (
-                  <span class={`saved-art aura-${a.type}`}>
-                    <BladePhoto blade={r.blade} alt="" variant="card" />
-                  </span>
-                )}
-                <div class="row-main">
-                  <span class="row-title">{c.name ?? (a ? nb(a.label) : tr('Unbekannte Teile'))}</span>
-                  {c.name && a && <span class="row-sub">{nb(a.label)}</span>}
+                {/* Foto und Text sind ein Knopf; die Knöpfe zum Sortieren und Entfernen liegen daneben, nicht darin */}
+                <button type="button" class="deck-open" onClick={() => setOpenId(c.id)} aria-haspopup="dialog" aria-label={tr('{0}: umbenennen und Teile ansehen', title)}>
                   {r && a && (
-                    <span class="saved-badges">
-                      <span class="mini-badge">{r.blade.line}</span>
-                      <TypeChip type={a.type} />
-                      <SpinBadge spin={r.blade.spin} />
+                    <span class={`saved-art aura-${a.type}`}>
+                      <BladePhoto blade={r.blade} alt="" variant="card" />
                     </span>
                   )}
-                </div>
+                  <span class="row-main">
+                    <span class="row-title">
+                      {title}
+                      <Pencil aria-hidden="true" />
+                    </span>
+                    {c.name && a && <span class="row-sub">{nb(a.label)}</span>}
+                    {r && a && (
+                      <span class="saved-badges">
+                        <span class="mini-badge">{r.blade.line}</span>
+                        <TypeChip type={a.type} />
+                        <SpinBadge spin={r.blade.spin} />
+                      </span>
+                    )}
+                  </span>
+                </button>
                 <div class="row-side">
                   <div class="reorder">
                     <button type="button" class="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={tr('Nach oben')}>
@@ -167,6 +180,7 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
       <button type="button" class="btn" onClick={create} aria-busy={sharing}>
         {sharing ? tr('Bild wird erstellt …') : <><Share aria-hidden="true" /> {tr('Deck als Bild teilen')}</>}
       </button>
+      {openAt >= 0 && <DeckSlotSheet key={openId!} db={db} combo={combos[openAt]!} slot={openAt + 1} onRename={(name) => rename(openId!, name)} onClose={() => setOpenId(null)} />}
       {img && <DeckExportSheet initial={img} make={async (format) => deckFile(await renderDeckImage(db, combos, images, undefined, format), format)} onClose={() => setImg(null)} />}
       {shareMsg && (
         <p class="muted" role="status">
