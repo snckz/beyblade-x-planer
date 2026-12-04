@@ -6908,7 +6908,7 @@
       "region": "hasbro",
       "priceJpy": null,
       "priceUsd": 12.99,
-      "verified": false,
+      "verified": true,
       "imported": true,
       "source": "https://beyblade.fandom.com/wiki/Storm_Pegasus_3-70RA"
     }

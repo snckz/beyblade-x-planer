@@ -155,11 +155,9 @@
     "blades": [],
     "ratchets": [],
     "bits": [],
-    "products": [
-      "G4704"
-    ]
+    "products": []
   },
-  "existing": 168,
+  "existing": 169,
   "updated": [],
   "conflicts": [],
   "names": [],
@@ -251,5 +249,5 @@
     }
   ],
   "missingFromSource": [],
-  "summary": "1 neue Produkte, 0 neue Blades, 0 neue Ratchets, 0 neue Bits, 168 vorhandene wiedererkannt, 14 Nummern ohne erkennbaren Kreisel"
+  "summary": "0 neue Produkte, 0 neue Blades, 0 neue Ratchets, 0 neue Bits, 169 vorhandene wiedererkannt, 14 Nummern ohne erkennbaren Kreisel"
 }
