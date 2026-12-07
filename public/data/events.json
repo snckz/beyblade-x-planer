@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-07",
   "events": [
     {
       "id": "release-valkyrievolt-gunmetal",
@@ -96,6 +96,18 @@
       "confirmed": true
     },
     {
+      "id": "popup-shop-tokyo-anime-center-2027",
+      "kind": "event",
+      "date": "2027-01-07",
+      "endDate": "2027-01-24",
+      "title": "BEYBLADE X Pop-up-Shop im Tokyo Anime Center",
+      "place": "Tokyo Anime Center, Shibuya MODI 2F, Tokio",
+      "country": "JP",
+      "url": "https://beyblade.takaratomy.co.jp/beyblade-x/news/news261127.html",
+      "note": "Verkauf, Ausstellung alter Beyblade-Modelle und freie Kampfzone für eigene Beys. Eintritt frei, 11–19 Uhr.",
+      "confirmed": true
+    },
+    {
       "id": "plus-one-bit-kampagne-2027-01",
       "kind": "event",
       "date": "2027-01-23",
@@ -104,6 +116,17 @@
       "country": "JP",
       "url": "https://beyblade.takaratomy.co.jp/beyblade-x/news/news260615_6.html",
       "note": "Verschobene Sommer-Aktion: ab 3.000 Yen Einkauf zufällig ein Sonderfarben-Bit (U, GB oder W), solange der Vorrat reicht.",
+      "confirmed": true
+    },
+    {
+      "id": "corporate-team-battle-2027",
+      "kind": "tournament",
+      "date": "2027-02-11",
+      "title": "BEYBLADE X 2. Firmen-Teamturnier",
+      "place": "Tokio",
+      "country": "JP",
+      "url": "https://beyblade.takaratomy.co.jp/beyblade-x/event/g2_corporateTeambattle2027.html",
+      "note": "Dreier-Teams aus derselben Firma oder Behörde, ab 18 Jahren; Ort wird nur Ausgewählten mitgeteilt.",
       "confirmed": true
     },
     {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-07",
   "blades": [
     {
       "id": "DranSword",
@@ -31,6 +31,7 @@
       "type": "stamina",
       "spin": "right",
       "verified": true,
+      "note": "Klinge mit starker Fliehkraft, ausgelegt auf lange Drehzeit.",
       "weightG": 31.8,
       "hasbroName": "Arrow Wizard",
       "hasbroNameAuto": true
@@ -42,6 +43,7 @@
       "type": "defense",
       "spin": "right",
       "verified": true,
+      "note": "Klinge, die gegnerische Stöße abfedert und so schwer aus dem Stadion zu werfen ist.",
       "weightG": 32.4,
       "hasbroName": "Helm Knight",
       "hasbroNameAuto": true
@@ -53,6 +55,7 @@
       "type": "defense",
       "spin": "right",
       "verified": true,
+      "note": "Hoch sitzende Klinge, die zusammen mit einem hohen Bit auf Konter-Treffer ausgelegt ist.",
       "weightG": 32.9,
       "hasbroName": "Lance Knight",
       "hasbroNameAuto": true
@@ -64,6 +67,7 @@
       "type": "attack",
       "spin": "right",
       "verified": true,
+      "note": "Flache, niedrige Bauweise, die Gegner von unten trifft und Burst-Finishes begünstigt.",
       "weightG": 34.5,
       "hasbroName": "Keel Shark",
       "hasbroNameAuto": true
@@ -180,6 +184,7 @@
       "type": "attack",
       "spin": "left",
       "verified": true,
+      "note": "Erster Linksdreher der X-Serie – seine Dash-Angriffe laufen entgegen der Bahn rechtsdrehender Beys.",
       "weightG": 37.8
     },
     {
