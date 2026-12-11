@@ -1,8 +1,8 @@
 import { tr, canStoreLang, storedLang } from './lib/i18n';
 import { displayName } from './lib/names';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { BarcodeFeed, BeyEvent, Database, EventFeed, ImageIndex, MetaFeed, NewsFeed, Rates } from './lib/types';
-import { daysUntil, knownBarcodes, loadBarcodes, loadDatabase, loadEvents, loadIdRegister, loadImages, loadMeta, loadNews, loadRates } from './lib/data';
+import type { BarcodeFeed, BeyEvent, Database, EventFeed, ImageIndex, MarketFeed, MetaFeed, NewsFeed, Rates } from './lib/types';
+import { daysUntil, knownBarcodes, loadBarcodes, loadDatabase, loadEvents, loadIdRegister, loadImages, loadMarket, loadMeta, loadNews, loadRates } from './lib/data';
 import { migrateUserState, type IdRegister } from './lib/idRegister';
 import { loadState, saveState, STORAGE_KEY, type UserState } from './lib/storage';
 import { AppContext, type ImageKind } from './lib/context';
@@ -209,6 +209,7 @@ export function App() {
   const [rates, setRates] = useState<Rates | null>(null);
   const [register, setRegister] = useState<IdRegister | null>(null);
   const [meta, setMeta] = useState<MetaFeed | null>(null);
+  const [market, setMarket] = useState<MarketFeed | null>(null);
   const [barcodeFeed, setBarcodeFeed] = useState<BarcodeFeed | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<UserState>(loadState);
@@ -233,6 +234,7 @@ export function App() {
     void loadEvents().then(setEvents);
     void loadRates().then(setRates);
     void loadMeta().then(setMeta);
+    void loadMarket().then(setMarket);
     void loadBarcodes().then(setBarcodeFeed);
     void loadIdRegister().then(setRegister);
   }, []);
@@ -356,8 +358,8 @@ export function App() {
   // Mitgelieferte Barcodes, auf die Produkte der Datenbank aufgelöst (der Kauf-Check erkennt Packungen damit sofort)
   const barcodes = useMemo(() => (db ? knownBarcodes(barcodeFeed, db.products) : {}), [barcodeFeed, db]);
   const ctx = useMemo(
-    () => ({ images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta }),
-    [images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta],
+    () => ({ images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market }),
+    [images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market],
   );
 
   const unread = news.items.filter((n) => !state.seenNews.includes(n.id)).length;

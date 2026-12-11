@@ -161,7 +161,7 @@ describe('Deck: Kreisel antippen', () => {
 describe('Teile einer Kombo mit Großansicht', () => {
   const openImage = vi.fn();
   const openBlade = vi.fn();
-  const ctx = (images: AppCtx['images']): AppCtx => ({ images, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade, openImage, openCheck: () => {}, openLimited: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null });
+  const ctx = (images: AppCtx['images']): AppCtx => ({ images, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade, openImage, openCheck: () => {}, openLimited: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null });
   const photo = { thumb: 'https://static.wikia.nocookie.net/x/a.png/revision/latest/scale-to-width-down/400', page: 'https://example.org' };
   const show = (images: AppCtx['images'], combo: Combo = combos[0]!, zoom = true) =>
     render(

@@ -177,6 +177,40 @@ export interface BarcodeFeed {
   barcodes: Record<string, { product: string; source?: string }>;
 }
 
+/** Wie man eine limitierte Packung bekommt: regulär im Handel / nur über bestimmte Läden oder Events / nicht frei zu kaufen */
+export type MarketAccess = 'easy' | 'medium' | 'hard';
+
+/** Zweitmarkt-Preis mit Quelle: laufende Angebote (`asking`) oder abgeschlossene Verkäufe (`sold`) */
+export interface MarketResale {
+  low: number;
+  /** obere Grenze der Spanne – fehlt, wenn nur „ab …“ belegt ist */
+  high?: number;
+  cur: 'JPY' | 'USD' | 'EUR' | 'THB';
+  basis: 'asking' | 'sold';
+  /** Zahl der Angebote bzw. Verkäufe, auf denen die Angabe beruht */
+  count?: number;
+  asOf: string;
+  url: string;
+}
+
+export interface MarketItem {
+  /** Produktcode aus db.json */
+  code: string;
+  access: MarketAccess;
+  /** Begründung in einem Satz (Deutsch, eigene Worte) */
+  note: string;
+  noteEn?: string;
+  asOf: string;
+  resale?: MarketResale;
+  sources: { name: string; url: string }[];
+}
+
+/** Einschätzung limitierter Packungen (public/data/market.json) – nur belegte Angaben, siehe docs/markt-daten.md */
+export interface MarketFeed {
+  updatedAt: string;
+  items: MarketItem[];
+}
+
 /** Turnier-Meta: Momentaufnahme gewinnender Kombos (public/data/meta.json) */
 export interface MetaFeed {
   updatedAt: string;

@@ -8,7 +8,7 @@
 const base = import.meta.env.BASE_URL;
 
 /** Alle Dateien, die die App beim Start lädt (public/data) */
-export const DATA_FILES = ['db.json', 'news.json', 'images.json', 'events.json', 'rates.json', 'meta.json', 'barcodes.json', 'aliases.json'] as const;
+export const DATA_FILES = ['db.json', 'news.json', 'images.json', 'events.json', 'rates.json', 'meta.json', 'barcodes.json', 'aliases.json', 'market.json'] as const;
 
 const early = new Map<string, Promise<Response>>();
 

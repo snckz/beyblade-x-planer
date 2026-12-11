@@ -1,6 +1,6 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
-import type { Blade, ImageIndex, MetaFeed, Rates } from './types';
+import type { Blade, ImageIndex, MarketFeed, MetaFeed, Rates } from './types';
 import type { IdRegister } from './idRegister';
 
 export interface AppCtx {
@@ -26,10 +26,12 @@ export interface AppCtx {
   register: IdRegister | null;
   /** Turnier-Meta (Siegerdecks) – null, solange nicht geladen */
   meta: MetaFeed | null;
+  /** Einschätzung limitierter Packungen (Zugang, Zweitmarkt) – null, solange nicht geladen */
+  market: MarketFeed | null;
 }
 
 export type ImageKind = 'blade' | 'bit' | 'ratchet';
 
-export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null });
+export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null });
 
 export const useApp = () => useContext(AppContext);

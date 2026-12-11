@@ -1,0 +1,63 @@
+{
+  "updatedAt": "2026-12-11",
+  "_hinweis": "Einschätzung limitierter Packungen: wie man sie bekommt (access) und was sie auf dem Zweitmarkt kosten (resale). Nur belegte Angaben mit Quelle (https) und Datum – nichts geschätzt oder abgeleitet. access: easy = regulär im Handel zu kaufen, medium = nur über bestimmte Läden oder Events, hard = nicht frei zu kaufen (Los, Preis, Tausch-Ticket). resale.basis: asking = laufende Angebote, sold = abgeschlossene Verkäufe. Regeln und Pflege: docs/markt-daten.md.",
+  "items": [
+    {
+      "code": "UX-00-GVMC",
+      "access": "medium",
+      "note": "Kein regulärer Handel: in Japan nur über B4-Stores bzw. Events verkauft.",
+      "noteEn": "Not in regular retail: sold in Japan only through B4 stores and events.",
+      "asOf": "2026-12-11",
+      "resale": { "low": 98, "cur": "USD", "basis": "asking", "count": 53, "asOf": "2026-11-28", "url": "https://www.ebay.com/p/8101990815" },
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-01",
+      "access": "hard",
+      "note": "Nicht im Verkauf: nur als Preis in der Beyblade-X-App (Verlosung über Tausch-Tickets).",
+      "noteEn": "Not for sale: only a prize in the Beyblade X app (lottery via exchange tickets).",
+      "asOf": "2026-12-11",
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-07",
+      "access": "hard",
+      "note": "App- und Event-Ware: über ein Ticket aus der Beyblade-X-App (eines von drei Modellen wählbar), Verlosung.",
+      "noteEn": "App and event item: via a ticket from the Beyblade X app (choose one of three models), by lottery.",
+      "asOf": "2026-12-11",
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-08",
+      "access": "hard",
+      "note": "App- und Event-Ware: über ein Ticket aus der Beyblade-X-App (eines von drei Modellen wählbar), Verlosung.",
+      "noteEn": "App and event item: via a ticket from the Beyblade X app (choose one of three models), by lottery.",
+      "asOf": "2026-12-11",
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-09",
+      "access": "hard",
+      "note": "App- und Event-Ware: über ein Ticket aus der Beyblade-X-App (eines von drei Modellen wählbar), Verlosung.",
+      "noteEn": "App and event item: via a ticket from the Beyblade X app (choose one of three models), by lottery.",
+      "asOf": "2026-12-11",
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-10",
+      "access": "hard",
+      "note": "App- und Event-Ware: nur mit Tausch- oder Kauf-Ticket aus der Beyblade-X-App.",
+      "noteEn": "App and event item: only with an exchange or purchase ticket from the Beyblade X app.",
+      "asOf": "2026-12-11",
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-11",
+      "access": "easy",
+      "note": "In Japan regulär zu kaufen: B4-Stores, der Online-Shop Ultraman World M78 und einige Ultraman-Läden.",
+      "noteEn": "Regularly on sale in Japan: B4 stores, the Ultraman World M78 online shop and some Ultraman shops.",
+      "asOf": "2026-12-11",
+      "sources": [{ "name": "Takara Tomy (Produktseite)", "url": "https://beyblade.takaratomy.co.jp/beyblade-x/lineup/cx00-tiga.html" }]
+    }
+  ]
+}

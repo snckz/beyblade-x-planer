@@ -18,7 +18,7 @@ describe('Daten früh anfordern', () => {
     startDataRequests();
     expect(fetchMock).toHaveBeenCalledTimes(DATA_FILES.length);
     for (const file of DATA_FILES) expect(fetchMock.mock.calls.some(([url, init]) => url.endsWith(`data/${file}`) && init?.cache === 'no-cache')).toBe(true);
-    expect([...DATA_FILES].sort()).toEqual(['aliases.json', 'barcodes.json', 'db.json', 'events.json', 'images.json', 'meta.json', 'news.json', 'rates.json']);
+    expect([...DATA_FILES].sort()).toEqual(['aliases.json', 'barcodes.json', 'db.json', 'events.json', 'images.json', 'market.json', 'meta.json', 'news.json', 'rates.json']);
   });
 
   it('übergibt den laufenden Abruf genau einmal, danach wird frisch abgerufen', async () => {

@@ -1,7 +1,7 @@
 import { tr } from './i18n';
 import { groupKey } from './price';
 import { normalizeGtin, validGtin } from './barcode';
-import type { BarcodeFeed, Blade, Database, EventFeed, ImageIndex, MetaFeed, NewsFeed, Product, Rates } from './types';
+import type { BarcodeFeed, Blade, Database, EventFeed, ImageIndex, MarketFeed, MetaFeed, NewsFeed, Product, Rates } from './types';
 import { normalizeRegister, type IdRegister } from './idRegister';
 import { dataRequest } from './earlyData';
 
@@ -54,6 +54,16 @@ export async function loadMeta(): Promise<MetaFeed | null> {
     return await getJson<MetaFeed>('meta.json');
   } catch {
     return null;
+  }
+}
+
+/** Einschätzung limitierter Packungen. Fehlt die Datei (offline, alter Stand), zeigt die App dazu einfach nichts. */
+export async function loadMarket(): Promise<MarketFeed> {
+  try {
+    const f = await getJson<MarketFeed>('market.json');
+    return f && Array.isArray(f.items) ? { updatedAt: typeof f.updatedAt === 'string' ? f.updatedAt : '', items: f.items.filter((i) => !!i && typeof i.code === 'string' && typeof i.note === 'string' && ['easy', 'medium', 'hard'].includes(i.access)) } : { updatedAt: '', items: [] };
+  } catch {
+    return { updatedAt: '', items: [] };
   }
 }
 

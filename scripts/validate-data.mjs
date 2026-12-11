@@ -135,6 +135,50 @@ export function validateBarcodes(feed, db) {
 }
 
 /** Meta-Liste: alle Teile müssen in der Datenbank stehen, Quellen sind Pflicht. */
+/**
+ * Einschätzung limitierter Packungen (market.json): nur belegte Angaben – jede mit Quelle (https) und Datum.
+ * Regeln: docs/markt-daten.md.
+ */
+export function validateMarket(market, db, today = new Date().toISOString().slice(0, 10)) {
+  const errors = [];
+  if (!market || !Array.isArray(market.items)) return ['market.json: items muss ein Array sein'];
+  const DATE = /^\d{4}-\d{2}-\d{2}$/;
+  const date = (v) => typeof v === 'string' && DATE.test(v) && !Number.isNaN(Date.parse(v)) && v <= today;
+  const https = (v) => typeof v === 'string' && /^https:\/\/[^\s]+$/.test(v);
+  if (!date(market.updatedAt)) errors.push('market.json: updatedAt fehlt oder liegt in der Zukunft');
+  const codes = new Set(db.products.map((p) => p.code));
+  const seen = new Set();
+  for (const [i, it] of market.items.entries()) {
+    const at = `market.json: Eintrag ${i + 1} (${it?.code ?? '?'})`;
+    if (!it || typeof it !== 'object') {
+      errors.push(`${at}: kein Objekt`);
+      continue;
+    }
+    if (!codes.has(it.code)) errors.push(`${at}: Produktcode nicht in db.json`);
+    if (seen.has(it.code)) errors.push(`${at}: Produktcode doppelt`);
+    seen.add(it.code);
+    if (!['easy', 'medium', 'hard'].includes(it.access)) errors.push(`${at}: access muss easy, medium oder hard sein`);
+    if (typeof it.note !== 'string' || it.note.trim().length < 10 || it.note.length > 200) errors.push(`${at}: note fehlt oder ist zu lang (10–200 Zeichen)`);
+    if (it.noteEn !== undefined && (typeof it.noteEn !== 'string' || it.noteEn.trim().length < 10 || it.noteEn.length > 200)) errors.push(`${at}: noteEn ungültig`);
+    if (!date(it.asOf)) errors.push(`${at}: asOf fehlt oder liegt in der Zukunft`);
+    if (!Array.isArray(it.sources) || !it.sources.length || it.sources.some((s) => !s || typeof s.name !== 'string' || !s.name.trim() || !https(s.url))) errors.push(`${at}: mindestens eine Quelle mit Name und https-Adresse`);
+    const r = it.resale;
+    if (r !== undefined) {
+      if (!r || typeof r !== 'object') errors.push(`${at}: resale ist kein Objekt`);
+      else {
+        if (!Number.isFinite(r.low) || r.low <= 0) errors.push(`${at}: resale.low muss größer als 0 sein`);
+        if (r.high !== undefined && (!Number.isFinite(r.high) || r.high < r.low)) errors.push(`${at}: resale.high darf nicht unter resale.low liegen`);
+        if (!['JPY', 'USD', 'EUR', 'THB'].includes(r.cur)) errors.push(`${at}: resale.cur muss JPY, USD, EUR oder THB sein`);
+        if (!['asking', 'sold'].includes(r.basis)) errors.push(`${at}: resale.basis muss asking oder sold sein`);
+        if (r.count !== undefined && (!Number.isInteger(r.count) || r.count < 1)) errors.push(`${at}: resale.count muss eine ganze Zahl ab 1 sein`);
+        if (!date(r.asOf)) errors.push(`${at}: resale.asOf fehlt oder liegt in der Zukunft`);
+        if (!https(r.url)) errors.push(`${at}: resale.url muss eine https-Adresse sein`);
+      }
+    }
+  }
+  return errors;
+}
+
 export function validateMeta(meta, db) {
   const errors = [];
   if (!meta || !Array.isArray(meta.combos) || !Array.isArray(meta.decks)) return ['meta.json: combos/decks fehlen'];
@@ -259,6 +303,8 @@ if (isMain) {
     ...validateEvents(read('events.json'), new Set(db.blades.map((b) => b.id))),
     ...validateImages(read('images.json')),
     ...validateMeta(read('meta.json'), db),
+    // Fehlt market.json: keine Einschätzung limitierter Packungen (die App zeigt dann nichts dazu).
+    ...(existsSync(new URL('../public/data/market.json', import.meta.url)) ? validateMarket(read('market.json'), db) : []),
     // Fehlt barcodes.json: keine mitgelieferten Barcodes (die App lernt sie dann nur beim Zuordnen).
     ...(existsSync(new URL('../public/data/barcodes.json', import.meta.url)) ? validateBarcodes(read('barcodes.json'), db) : []),
   ];

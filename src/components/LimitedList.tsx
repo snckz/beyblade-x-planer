@@ -8,6 +8,8 @@ import { setLimitedUnlocked, UNLOCK_TAPS } from '../lib/limitedUnlock';
 import { purchaseCodes } from '../lib/data';
 import { parsePrice, priceHint } from '../lib/price';
 import { RARITY_LABEL, rarityOf } from '../lib/rarity';
+import { marketFor, marketView } from '../lib/market';
+import type { MarketItem, Product, Rates } from '../lib/types';
 import { displayProductName, regionLabel } from '../lib/names';
 import { nb } from '../lib/analysis';
 import { useModal } from '../lib/useModal';
@@ -35,6 +37,40 @@ interface Draft {
 const EMPTY_DRAFT: Draft = { id: null, name: '', price: '', cur: 'EUR', note: '' };
 
 /**
+ * Einschätzung einer limitierten Packung: wie man sie bekommt, was sie auf dem Zweitmarkt kostet und was das fürs
+ * Kaufen heißt (lib/market.ts). Alle Angaben tragen Quelle und Datum; ohne belegte Daten erscheint nichts.
+ */
+function MarketNote({ item, product, rates }: { item: MarketItem; product: Product; rates: Rates | null }) {
+  const v = marketView(item, product, rates);
+  const sources = [...item.sources, ...(item.resale ? [{ name: new URL(item.resale.url).hostname.replace(/^www\./, ''), url: item.resale.url }] : [])];
+  return (
+    <div class="market">
+      <span class={`market-chip is-${v.access}`}>{v.label}</span>
+      <span class="market-verdict">{v.verdict}</span>
+      <span class="market-line">{v.note}</span>
+      {v.resale && (
+        <span class="market-line">
+          {tr('Zweitmarkt:')} {v.resale}
+          {v.factor ? ` · ${v.factor}` : ''} · {tr('Stand {0}', v.resaleDate)}
+          {v.stale ? ` ${tr('(kann veraltet sein)')}` : ''}
+        </span>
+      )}
+      <span class="market-line market-src">
+        {sources.length === 1 ? tr('Quelle:') : tr('Quellen:')}{' '}
+        {sources.map((src, i) => (
+          <span key={src.url}>
+            {i > 0 && ', '}
+            <a href={src.url} target="_blank" rel="noopener noreferrer">
+              {src.name}
+            </a>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/**
  * Kaufliste für limitierte Ware im eigenen Fenster (versteckter Bereich, siehe lib/limitedUnlock.ts):
  * oben die Liste, darunter ein eigener Eintrag (Name, Preis, Notiz) und die limitierten Packungen, die die App kennt.
  * Packungen aus der App wandern mit „Gekauft“ in die Sammlung; eigene Einträge werden abgehakt und bleiben stehen.
@@ -42,7 +78,7 @@ const EMPTY_DRAFT: Draft = { id: null, name: '', price: '', cur: 'EUR', note: ''
 export default function LimitedList({ db, state, update, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useModal(ref, onClose, { animate: true });
-  const { rates, openCheck } = useApp();
+  const { rates, openCheck, market } = useApp();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [error, setError] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
@@ -174,6 +210,7 @@ export default function LimitedList({ db, state, update, onClose }: Props) {
                           </button>
                         )}
                       </div>
+                      {p && marketFor(market, p.code) && <MarketNote item={marketFor(market, p.code)!} product={p} rates={rates} />}
                     </SwipeRow>
                   );
                 })}
@@ -261,6 +298,7 @@ export default function LimitedList({ db, state, update, onClose }: Props) {
                     <button type="button" class={`btn btn-sm${on ? ' btn-primary' : ''}`} onClick={() => toggleKnown(p.code)} aria-pressed={on} aria-label={on ? tr('{0} von der Limitiert-Liste nehmen', name) : tr('{0} auf die Limitiert-Liste', name)}>
                       {on ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />} {on ? tr('Auf der Liste') : tr('Merken')}
                     </button>
+                    {marketFor(market, p.code) && <MarketNote item={marketFor(market, p.code)!} product={p} rates={rates} />}
                   </li>
                 );
               })}
@@ -268,6 +306,7 @@ export default function LimitedList({ db, state, update, onClose }: Props) {
           ) : (
             <p class="muted">{tr('Die App kennt gerade keine limitierten Packungen.')}</p>
           )}
+          {known.length > 0 && <p class="fineprint">{tr('Einschätzung und Zweitmarkt-Preise kommen aus dem wöchentlichen Daten-Abgleich, immer mit Quelle und Datum. Wo nichts steht, gibt es noch keine belegten Angaben. Zweitmarkt-Preise sind Richtwerte, keine Zusage.')}</p>}
         </section>
 
         <p class="fineprint">

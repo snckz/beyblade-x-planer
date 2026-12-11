@@ -21,7 +21,7 @@ const packName = db.products.find((p) => p.code === PACK)!.name;
 const openCheck = vi.fn();
 const openLimited = vi.fn();
 const onClose = vi.fn();
-const ctx: AppCtx = { images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck, openLimited, ownedCount: () => 0, barcodes: {}, register: null, meta: null };
+const ctx: AppCtx = { images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck, openLimited, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null };
 
 let latest: UserState = EMPTY_STATE;
 function Window({ initial }: { initial: UserState }) {
@@ -184,6 +184,36 @@ describe('Fenster „Limitierte Ware“', () => {
     const view = show({ limited: [{ id: 'a', code: 'WEG-99' }] });
     expect(listRows(view)[0]!.textContent).toContain('WEG-99 · nicht mehr in der Datenbank');
     expect(view.getByRole('button', { name: 'WEG-99 von der Limitiert-Liste nehmen' })).toBeTruthy();
+  });
+
+  it('Einschätzung: zu einer Packung mit belegten Daten stehen Zugang, Zweitmarkt und Quelle – sonst nichts', () => {
+    const market = {
+      updatedAt: '2026-12-11',
+      items: [{ code: PACK, access: 'medium' as const, note: 'Nur über B4-Stores verkauft.', asOf: '2026-12-11', resale: { low: 98, cur: 'USD' as const, basis: 'asking' as const, asOf: '2026-11-28', url: 'https://www.ebay.com/p/1' }, sources: [{ name: 'Blog', url: 'https://example.org/liste' }] }],
+    };
+    const view = render(
+      <AppContext.Provider value={{ ...ctx, market, rates: { source: 'T', date: '2026-12-08', base: 'EUR', JPY: 174.25, THB: 36.725, USD: 1.0846 } }}>
+        <LimitedList db={db} state={{ ...EMPTY_STATE, limited: [{ id: 'a', code: PACK }] }} update={() => {}} onClose={onClose} />
+      </AppContext.Provider>,
+    );
+    const notes = [...view.container.querySelectorAll<HTMLElement>('.market')];
+    // einmal in der Kaufliste, einmal in der Liste der Packungen – für die übrigen Packungen gibt es keine Daten
+    expect(notes).toHaveLength(2);
+    const note = listRows(view)[0]!.querySelector<HTMLElement>('.market')!;
+    expect(note.querySelector('.market-chip')!.textContent).toBe('Nur über bestimmte Läden');
+    expect(note.textContent).toContain('Nur über B4-Stores verkauft.');
+    expect(note.textContent).toContain('Zweitmarkt: Angebote ab 98 $ (≈ 90 €) · etwa 5,8× Ladenpreis · Stand 28. Nov. 2026');
+    expect(note.textContent).toContain('Auf dem Zweitmarkt deutlich teurer als im Laden.');
+    const links = [...note.querySelectorAll('a')].map((l) => [l.textContent, l.getAttribute('href'), l.getAttribute('rel')]);
+    expect(links).toEqual([
+      ['Blog', 'https://example.org/liste', 'noopener noreferrer'],
+      ['ebay.com', 'https://www.ebay.com/p/1', 'noopener noreferrer'],
+    ]);
+  });
+
+  it('ohne Marktdaten erscheint keine Einschätzung', () => {
+    const view = show({ limited: [{ id: 'a', code: PACK }] });
+    expect(view.container.querySelector('.market')).toBeNull();
   });
 
   it('„Wieder verstecken“ schaltet den Bereich aus und schließt – die Liste bleibt gespeichert', async () => {
