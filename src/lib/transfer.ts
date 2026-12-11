@@ -45,7 +45,7 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
 }
 
 /** Nur übertragen, was der Nutzer selbst angelegt hat (keine gelesenen News). */
-const payload = (s: UserState) => ({ v: 1, owned: s.owned, combos: s.combos, deck: s.deck, opponent: s.opponent, wishlist: s.wishlist, barcodes: s.barcodes, matches: s.matches });
+const payload = (s: UserState) => ({ v: 1, owned: s.owned, combos: s.combos, deck: s.deck, opponent: s.opponent, wishlist: s.wishlist, barcodes: s.barcodes, matches: s.matches, limited: s.limited });
 
 export async function encodeState(state: UserState): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(payload(state)));
@@ -91,6 +91,8 @@ export function mergeState(local: UserState, incoming: UserState): UserState {
     wishlist: [...new Set([...local.wishlist, ...incoming.wishlist])],
     barcodes: { ...incoming.barcodes, ...local.barcodes },
     shopPrices: { ...incoming.shopPrices, ...local.shopPrices },
+    // Limitiert-Liste: Fehlendes kommt dazu; dieselbe Packung steht danach nur einmal drin
+    limited: [...local.limited, ...incoming.limited.filter((x) => !local.limited.some((y) => y.id === x.id || (!!x.code && y.code === x.code)))],
     matches: byId(local.matches, incoming.matches).sort((a, b) => a.date.localeCompare(b.date)).slice(-500),
   };
 }

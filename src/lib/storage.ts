@@ -1,6 +1,7 @@
 import { tr } from './i18n';
 import type { Combo } from './types';
 import { sanitizeMatches, type Match } from './matches';
+import { sanitizeLimited, type LimitedItem } from './limited';
 
 export const STORAGE_KEY = 'bxplaner:v1';
 const KEY = STORAGE_KEY;
@@ -25,6 +26,8 @@ export interface UserState {
   prefs: Prefs;
   /** im Laden gesehene Preise (Einkaufsmodus): Produktcode → Betrag + Währung */
   shopPrices: Record<string, ShopPrice>;
+  /** Kaufliste für limitierte Ware (versteckter Bereich, siehe lib/limited.ts) */
+  limited: LimitedItem[];
 }
 
 export interface ShopPrice {
@@ -37,7 +40,7 @@ export interface Prefs {
   hasbroNames: boolean;
 }
 
-export const EMPTY_STATE: UserState = { owned: {}, combos: [], deck: [], seenNews: [], opponent: [], wishlist: [], barcodes: {}, matches: [], prefs: { hasbroNames: false }, shopPrices: {} };
+export const EMPTY_STATE: UserState = { owned: {}, combos: [], deck: [], seenNews: [], opponent: [], wishlist: [], barcodes: {}, matches: [], prefs: { hasbroNames: false }, shopPrices: {}, limited: [] };
 
 /** Nur gültige Stückzahlen behalten – ein kaputter Eintrag löscht nicht mehr die ganze Sammlung. */
 function validCounts(v: object): Record<string, number> {
@@ -76,6 +79,7 @@ export function sanitize(raw: unknown): UserState {
               .map(([k, v]) => [k, { amount: v.amount, cur: v.cur }]),
           )
         : {},
+    limited: sanitizeLimited(r.limited),
   };
 }
 

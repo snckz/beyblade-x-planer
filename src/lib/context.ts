@@ -16,6 +16,8 @@ export interface AppCtx {
   openImage: (id: string, kind?: ImageKind) => void;
   /** „Kaufen?“ – öffnet den Kauf-Check direkt mit Bewertung für diese Packung */
   openCheck: (code: string) => void;
+  /** Öffnet die Kaufliste für limitierte Ware (versteckter Bereich) */
+  openLimited: () => void;
   /** wie oft ein Produkt in der Sammlung ist */
   ownedCount: (code: string) => number;
   /** mitgelieferte Barcodes: Barcode → Produktcode (leer, solange nicht geladen) */
@@ -28,6 +30,6 @@ export interface AppCtx {
 
 export type ImageKind = 'blade' | 'bit' | 'ratchet';
 
-export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null });
+export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null });
 
 export const useApp = () => useContext(AppContext);

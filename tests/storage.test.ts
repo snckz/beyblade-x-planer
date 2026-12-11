@@ -8,7 +8,7 @@ describe('storage', () => {
   beforeEach(() => localStorage.clear());
   it('liefert leeren Zustand bei Müll', () => {
     expect(sanitize(null).combos).toEqual([]);
-    expect(sanitize({ owned: { a: -1 }, combos: 'x', deck: 5 })).toEqual({ owned: {}, combos: [], deck: [], seenNews: [], opponent: [], wishlist: [], barcodes: {}, matches: [], prefs: { hasbroNames: false }, shopPrices: {} });
+    expect(sanitize({ owned: { a: -1 }, combos: 'x', deck: 5 })).toEqual({ owned: {}, combos: [], deck: [], seenNews: [], opponent: [], wishlist: [], barcodes: {}, matches: [], prefs: { hasbroNames: false }, shopPrices: {}, limited: [] });
   });
   it('entfernt Deck-Einträge ohne Kombo und begrenzt auf 3', () => {
     const combos = ['a', 'b', 'c', 'd'].map((id) => ({ id, bladeId: 'X', bitId: 'F' }));
@@ -16,12 +16,12 @@ describe('storage', () => {
     expect(s.deck).toEqual(['a', 'b', 'c']);
   });
   it('speichert und lädt', () => {
-    const s = { owned: { 'UX-20': 2 }, combos: [], deck: [], seenNews: ['n1'], opponent: [], wishlist: ['BX-05'], barcodes: { '4904810123456': 'BX-05' }, matches: [], prefs: { hasbroNames: true }, shopPrices: { 'BX-05': { amount: 450, cur: 'THB' as const } } };
+    const s = { owned: { 'UX-20': 2 }, combos: [], deck: [], seenNews: ['n1'], opponent: [], wishlist: ['BX-05'], barcodes: { '4904810123456': 'BX-05' }, matches: [], prefs: { hasbroNames: true }, shopPrices: { 'BX-05': { amount: 450, cur: 'THB' as const } }, limited: [{ id: 'l1', code: 'UX-00-GVMC' }, { id: 'l2', name: 'Sondermodell', price: { amount: 890, cur: 'THB' as const }, note: 'nur am Stand', bought: true }] };
     expect(saveState(s)).toBe(true);
     expect(loadState()).toEqual(s);
   });
   it('Export/Import Rundreise', () => {
-    const s = { owned: { 'BX-01': 1 }, combos: [{ id: 'c', bladeId: 'DranSword', ratchetId: '3-60', bitId: 'F' }], deck: ['c'], seenNews: [], opponent: [{ id: 'o', bladeId: 'WizardRod', ratchetId: '5-70', bitId: 'DB' }], wishlist: [], barcodes: {}, matches: [], prefs: { hasbroNames: false }, shopPrices: {} };
+    const s = { owned: { 'BX-01': 1 }, combos: [{ id: 'c', bladeId: 'DranSword', ratchetId: '3-60', bitId: 'F' }], deck: ['c'], seenNews: [], opponent: [{ id: 'o', bladeId: 'WizardRod', ratchetId: '5-70', bitId: 'DB' }], wishlist: [], barcodes: {}, matches: [], prefs: { hasbroNames: false }, shopPrices: {}, limited: [{ id: 'l1', name: 'Bahamut Blitz schwarz', price: { amount: 24.9, cur: 'EUR' as const } }] };
     expect(importState(exportState(s))).toEqual(s);
   });
   it('alte Speicherstände ohne Wunschliste/Barcodes laden, Müll wird verworfen', () => {

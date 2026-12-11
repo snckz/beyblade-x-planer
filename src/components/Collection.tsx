@@ -23,10 +23,12 @@ import { isAndroidBrowser } from '../lib/download';
 import { Showcase } from './Showcase';
 import { nb } from '../lib/analysis';
 import { convert, groupKey, priceHint, sumPrices, yen } from '../lib/price';
-import { CalendarPlus, ChevronRight, FileDown, ShoppingCart } from 'lucide-preact';
+import { CalendarPlus, ChevronRight, FileDown, Gem, ShoppingCart } from 'lucide-preact';
 import { ConfirmSheet } from './ConfirmSheet';
 import { SwipeRow } from './SwipeRow';
 import { showUndo } from '../lib/undo';
+import { openLimited as openCount } from '../lib/limited';
+import { useLimitedUnlocked } from '../lib/limitedUnlock';
 
 interface Props {
   events?: BeyEvent[];
@@ -63,7 +65,10 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
     }
     return [...perBuy.values()].reduce((a, b) => a + b, 0);
   })();
-  const { rates, openCheck } = useApp();
+  const { rates, openCheck, openLimited } = useApp();
+  // Versteckter Bereich: erscheint erst nach fünfmal Tippen auf das Logo (lib/limitedUnlock.ts)
+  const limitedOn = useLimitedUnlocked();
+  const limitedOpen = openCount(state.limited);
   const wishProducts = state.wishlist.map((c) => db.products.find((p) => p.code === c)).filter((p): p is (typeof db.products)[number] => !!p);
   const wishSum = sumPrices(wishProducts);
   const wishConv = convert(wishSum.jpy, rates);
@@ -366,6 +371,17 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
           <p class="muted">{tr('Tippe im Lexikon unter „Karten“ auf den Stern, um Kreisel vorzumerken. Hier siehst du dann, was sie ungefähr kosten.')}</p>
         )}
       </Section>
+
+      {limitedOn && (
+        <button type="button" class="card limited-entry" onClick={openLimited} aria-haspopup="dialog">
+          <Gem aria-hidden="true" />
+          <span>
+            <strong>{tr('Limitierte Ware')}</strong>
+            <small>{limitedOpen ? (limitedOpen === 1 ? tr('1 Eintrag auf der Kaufliste') : tr('{0} Einträge auf der Kaufliste', limitedOpen)) : tr('Kaufliste für Sondermodelle und Event-Ware')}</small>
+          </span>
+          <ChevronRight class="check-cta-go" aria-hidden="true" />
+        </button>
+      )}
 
       <Advisor db={db} state={state} update={update} meta={meta} />
       {shop && <ShopMode db={db} state={state} update={update} meta={meta} onClose={() => setShop(false)} />}

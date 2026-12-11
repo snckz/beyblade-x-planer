@@ -18,6 +18,8 @@ import { DetailSheet } from './components/DetailSheet';
 import { IosHint } from './components/IosHint';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UndoToast } from './components/UndoToast';
+import { tapCounter } from './lib/limited';
+import { setLimitedUnlocked, UNLOCK_GAP_MS, UNLOCK_TAPS } from './lib/limitedUnlock';
 import { lazy, memo, Suspense } from 'preact/compat';
 import { TabPager } from './components/TabPager';
 import { LanguagePrompt } from './components/LanguagePrompt';
@@ -46,12 +48,14 @@ const loaders = {
   Events: retry(() => import('./components/Events').then((m) => ({ default: m.Events })).then(mark('events'))),
   Collection: retry(() => import('./components/Collection').then((m) => ({ default: m.Collection })).then(mark('collection'))),
   PhotoCheck: retry(() => import('./components/PhotoCheck').then((m) => ({ default: m.PhotoCheck }))),
+  LimitedList: retry(() => import('./components/LimitedList')),
 };
 const Lexikon = lazy(loaders.Lexikon);
 const Battle = lazy(loaders.Battle);
 const Events = lazy(loaders.Events);
 const Collection = lazy(loaders.Collection);
 const PhotoCheck = lazy(loaders.PhotoCheck);
+const LimitedList = lazy(loaders.LimitedList);
 const preloadAll = () => Promise.all(Object.values(loaders).map((l) => l().catch(() => undefined)));
 // Seiten, denen es gleich ist, ob sie gerade die sichtbare sind: Rastet eine davon nach dem Wischen ein oder wird sie
 // in der Leiste angetippt, zeichnet nur ihr Rahmen neu (MainPage), nicht die ganze Seite.
@@ -314,6 +318,17 @@ export function App() {
     setCheck(code);
   }, []);
   const closeCheck = useCallback(() => setCheck(null), []);
+  // Versteckter Bereich „Limitierte Ware“: fünfmal schnell aufs Logo tippen schaltet ihn ein und öffnet ihn
+  // (lib/limitedUnlock.ts). Danach gibt es in der Sammlung einen Eintrag dafür.
+  const [limitedOpen, setLimitedOpen] = useState(false);
+  const openLimited = useCallback(() => setLimitedOpen(true), []);
+  const closeLimited = useCallback(() => setLimitedOpen(false), []);
+  const logoTap = useRef(tapCounter(UNLOCK_TAPS, UNLOCK_GAP_MS));
+  const onLogoTap = useCallback(() => {
+    if (!logoTap.current()) return;
+    setLimitedUnlocked(true);
+    setLimitedOpen(true);
+  }, []);
   const useInBuilder = useCallback(
     (bladeId: string) => {
       setDetail(null);
@@ -341,8 +356,8 @@ export function App() {
   // Mitgelieferte Barcodes, auf die Produkte der Datenbank aufgelöst (der Kauf-Check erkennt Packungen damit sofort)
   const barcodes = useMemo(() => (db ? knownBarcodes(barcodeFeed, db.products) : {}), [barcodeFeed, db]);
   const ctx = useMemo(
-    () => ({ images, rates, openBlade, openImage, openCheck, ownedCount, bladeName, hasbroNames, barcodes, register, meta }),
-    [images, rates, openBlade, openImage, openCheck, ownedCount, bladeName, hasbroNames, barcodes, register, meta],
+    () => ({ images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta }),
+    [images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta],
   );
 
   const unread = news.items.filter((n) => !state.seenNews.includes(n.id)).length;
@@ -400,7 +415,8 @@ export function App() {
           <span class="bg-photo" />
         </div>
         <header class="top glass-bar">
-          <div class="brand">
+          {/* Fünfmal schnell tippen öffnet den versteckten Bereich „Limitierte Ware“ – bewusst ohne sichtbaren Knopf */}
+          <div class="brand" onClick={onLogoTap}>
             <img class="brand-logo" src="./logo.webp" alt={tr('Beyblade X')} width="600" height="94" />
           </div>
           <nav class="tabs-top" aria-label={tr('Hauptnavigation')}>
@@ -442,6 +458,13 @@ export function App() {
 
         {db && detail && <DetailSheet db={db} events={events.events} bladeId={detail} onClose={closeDetail} onUse={useInBuilder} meta={meta} />}
         {db && zoom && <Lightbox db={db} id={zoom.id} kind={zoom.kind} onClose={closeZoom} />}
+        {db && limitedOpen && (
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <LimitedList db={db} state={state} update={update} onClose={closeLimited} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
         {db && check && (
           <ErrorBoundary>
             <Suspense fallback={null}>

@@ -3541,3 +3541,35 @@ button.lex-row-art { cursor: zoom-in; }
 /* Im Eintrag ist Platz: die Teile etwas größer als in der Leiste des Kombo-Planers */
 .slot-body .combo-part-art { width: 64px; height: 64px; }
 .slot-body .confirm-actions { margin-top: 0; }
+
+/* ---- Limitierte Ware: versteckter Bereich (fünfmal aufs Logo tippen) ---- */
+/* Schnelles Mehrfach-Tippen aufs Logo soll nicht zoomen und keinen Text markieren */
+.brand { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* Eintrag in der Sammlung */
+.limited-entry {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-4); text-align: left; color: inherit; font: inherit; cursor: pointer;
+  transition: transform var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+}
+.limited-entry:active { transform: scale(.985); opacity: .8; }
+.limited-entry > .lucide:first-child { flex: none; width: 24px; height: 24px; color: var(--warn); }
+.limited-entry > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.limited-entry strong { font: 800 italic 17px/1.15 var(--font); letter-spacing: -.02em; color: #fff; }
+.limited-entry small { font-size: 13px; color: var(--text-2); }
+.limited-entry .check-cta-go { flex: none; width: 18px; height: 18px; color: var(--text-3); }
+@media (prefers-reduced-motion: reduce) { .limited-entry { transition: none; } .limited-entry:active { transform: none; } }
+/* Fenster */
+.limited .section-head h2 { margin: 0; }
+.limited .limited-edit { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px; }
+.limited .row-note { font-size: 12.5px; color: var(--text-3); overflow-wrap: anywhere; }
+.limited .row.is-bought .row-title { text-decoration: line-through; color: var(--text-3); }
+.limited .btn.on { color: var(--ok); }
+.limited .btn .lucide { width: 14px; height: 14px; }
+.limited-form { display: grid; gap: var(--s-3); padding: var(--s-4); }
+.limited-price { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: var(--s-2); align-items: end; }
+/* Drei Währungen: feste Felder, der Rest der Zeile gehört dem Preis */
+.limited-price .segmented { grid-template-columns: repeat(3, 44px); }
+/* Kaufliste: Reicht der Platz neben Foto und Text nicht für die Knöpfe, rutschen sie in eine eigene Zeile */
+.limited .wish-card .row { flex-wrap: wrap; row-gap: var(--s-2); }
+.limited .wish-card .row-main { flex: 1 1 0; min-width: min(170px, 58%); }
+.limited-actions { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+.limited-form .price-bad { margin: 0; }

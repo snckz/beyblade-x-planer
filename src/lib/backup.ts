@@ -13,7 +13,7 @@ import { saveBlob } from './download';
 export const BACKUP_KEY = 'bxplaner:backup';
 
 /** Was eine Sicherung schützt. Gelesene Meldungen und Anzeige-Einstellungen zählen nicht als Änderung. */
-type Tracked = Pick<UserState, 'owned' | 'combos' | 'deck' | 'opponent' | 'wishlist' | 'barcodes' | 'matches' | 'shopPrices'>;
+type Tracked = Pick<UserState, 'owned' | 'combos' | 'deck' | 'opponent' | 'wishlist' | 'barcodes' | 'matches' | 'shopPrices' | 'limited'>;
 
 export interface BackupMark {
   /** Zeitpunkt der Sicherung (ISO) */
@@ -41,6 +41,7 @@ const tracked = (s: UserState): Tracked => ({
   barcodes: s.barcodes,
   matches: s.matches,
   shopPrices: s.shopPrices,
+  limited: s.limited,
 });
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -59,7 +60,8 @@ function listChanges<T extends { id: string }>(a: T[], b: T[]): number {
 
 /**
  * Wie viele Dinge unterscheiden sich zwischen zwei Ständen? Gezählt wird, was man selbst als „eine Änderung“ sieht:
- * je Produkt, Kombo, Kampf, Wunsch, gelerntem Barcode und Preis eine – Deck und Gegner-Deck jeweils als Ganzes.
+ * je Produkt, Kombo, Kampf, Wunsch, gelerntem Barcode, Preis und Eintrag der Limitiert-Liste eine – Deck und
+ * Gegner-Deck jeweils als Ganzes.
  * Hin und zurück (hinzugefügt und wieder entfernt) ergibt 0.
  */
 export function countChanges(a: Tracked, b: Tracked): number {
@@ -71,6 +73,7 @@ export function countChanges(a: Tracked, b: Tracked): number {
     mapChanges(set(a.wishlist), set(b.wishlist)) +
     mapChanges(a.barcodes, b.barcodes) +
     mapChanges(a.shopPrices, b.shopPrices) +
+    listChanges(a.limited, b.limited) +
     (same(a.deck, b.deck) ? 0 : 1) +
     (same(a.opponent, b.opponent) ? 0 : 1)
   );

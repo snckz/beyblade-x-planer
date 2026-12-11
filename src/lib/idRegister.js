@@ -273,6 +273,10 @@ export function migrateUserState(state, register, db) {
     wishlist: [...new Set((state.wishlist ?? []).flatMap(codes))],
     barcodes: Object.fromEntries(Object.entries(state.barcodes ?? {}).map(([g, c]) => [g, single(c)])),
     shopPrices,
+    // Limitiert-Liste: nur eindeutige Umbenennungen; steht der neue Code schon drin, fällt der alte Eintrag weg
+    limited: (state.limited ?? [])
+      .map((x) => (x && typeof x.code === 'string' ? { ...x, code: single(x.code) } : x))
+      .filter((x, i, all) => !x?.code || all.findIndex((y) => y?.code === x.code) === i),
   };
   return changes.length ? { state: next, changes } : { state, changes };
 }
