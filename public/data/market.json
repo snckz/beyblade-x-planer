@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "_hinweis": "Einschätzung limitierter Packungen: wie man sie bekommt (access) und was sie auf dem Zweitmarkt kosten (resale). Nur belegte Angaben mit Quelle (https) und Datum – nichts geschätzt oder abgeleitet. access: easy = regulär im Handel zu kaufen, medium = nur über bestimmte Läden oder Events, hard = nicht frei zu kaufen (Los, Preis, Tausch-Ticket). resale.basis: asking = laufende Angebote, sold = abgeschlossene Verkäufe. Regeln und Pflege: docs/markt-daten.md.",
   "items": [
     {
@@ -10,6 +10,14 @@
       "asOf": "2026-12-11",
       "resale": { "low": 98, "cur": "USD", "basis": "asking", "count": 53, "asOf": "2026-11-28", "url": "https://www.ebay.com/p/8101990815" },
       "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
+      "code": "CX-00-BBMC",
+      "access": "medium",
+      "note": "Kein regulärer Handel: Verkauf beim GP Final 2026 in Bangkok, in Japan ab 26.12.2026 in B4-Stores.",
+      "noteEn": "Not in regular retail: sold at the GP Final 2026 in Bangkok, in Japan from 26 Dec 2026 in B4 stores.",
+      "asOf": "2026-12-12",
+      "sources": [{ "name": "beyxbuild (GP Final 2026 in Bangkok)", "url": "https://beyxbuild.com/news/bangkok-gp-final-2026-malaysia-taiwan-thailand-players" }]
     },
     {
       "code": "CX-00-01",

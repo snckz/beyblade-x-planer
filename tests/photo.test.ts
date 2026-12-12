@@ -17,10 +17,14 @@ const codes = (list: { code: string }[]) => list.map((p) => p.code);
 
 describe('Suche nach kaufbaren Packungen (Kauf-Check und Kaufberatung)', () => {
   it('findet die 00er-Packungen über den Code – mit und ohne Bindestrich', () => {
-    expect(codes(searchPurchases('BX-00', db))).toEqual(['BX-00-SP']);
-    expect(codes(searchPurchases('bx00', db))).toEqual(['BX-00-SP']);
+    for (const q of ['BX-00', 'bx00']) {
+      const bx = codes(searchPurchases(q, db));
+      expect(bx).toContain('BX-00-SP');
+      expect(bx.every((c) => c.startsWith('BX-00-'))).toBe(true);
+    }
     const cx = codes(searchPurchases('CX-00', db, 20));
     expect(cx).toContain('CX-00-01');
+    expect(cx).toContain('CX-00-BBMC');
     expect(cx.every((c) => c.startsWith('CX-00-'))).toBe(true);
     expect(new Set(cx).size).toBe(cx.length);
   });

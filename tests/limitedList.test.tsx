@@ -250,10 +250,11 @@ describe('Kaufberatung im Fenster', () => {
     const view = show();
     type(search(view), 'BX-00');
     const rows = hits(view);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.textContent).toContain('BX-00-SP');
-    expect(rows[0]!.textContent).toContain('Limitiert');
-    fireEvent.click(rows[0]!);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.textContent).toContain('BX-00');
+    const row = rows.find((r) => r.textContent?.includes('BX-00-SP'))!;
+    expect(row.textContent).toContain('Limitiert');
+    fireEvent.click(row);
     expect(openCheck).toHaveBeenCalledWith('BX-00-SP');
   });
 

@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('market.json im Projekt', () => {
   it('besteht die Datenprüfung', () => {
-    expect(validateMarket(feed, db, '2026-12-11')).toEqual([]);
+    expect(validateMarket(feed, db, feed.updatedAt)).toEqual([]);
   });
 
   it('enthält nur limitierte Packungen, die die App kennt', () => {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-12",
   "blades": [
     {
       "id": "DranSword",
@@ -409,6 +409,19 @@
       "hasbroNameAuto": true
     },
     {
+      "id": "BahamutBlitz",
+      "name": "Bahamut Blitz",
+      "line": "CX",
+      "type": "attack",
+      "spin": "right",
+      "verified": true,
+      "note": "CX: Assist Blade (BK).",
+      "wikiTitle": "BahamutBlitz BK1-50I",
+      "weightG": null,
+      "hasbroName": "Blitz Bahamut",
+      "hasbroNameAuto": true
+    },
+    {
       "id": "WeissTiger",
       "name": "Weiss Tiger",
       "line": "BX",
@@ -566,20 +579,6 @@
       "wikiTitle": "PhoenixFlare Z9-80WW",
       "note": "CX: Assist Blade (Z).",
       "weightG": null
-    },
-    {
-      "id": "BahamutBlitz",
-      "name": "Bahamut Blitz",
-      "line": "CX",
-      "type": "attack",
-      "spin": "right",
-      "verified": true,
-      "imported": true,
-      "wikiTitle": "BahamutBlitz BK1-50I",
-      "note": "CX: Assist Blade (BK).",
-      "weightG": null,
-      "hasbroName": "Blitz Bahamut",
-      "hasbroNameAuto": true
     },
     {
       "id": "RagnaRage",
@@ -1753,6 +1752,11 @@
       "note": "Sonderform ohne klassische Zacken."
     },
     {
+      "id": "1-50",
+      "contacts": 1,
+      "heightMm": 5
+    },
+    {
       "id": "1-60",
       "contacts": 1,
       "heightMm": 6
@@ -1910,12 +1914,6 @@
       "heightMm": 6,
       "imported": true,
       "note": "Sonderform ohne klassische Zacken."
-    },
-    {
-      "id": "1-50",
-      "contacts": 1,
-      "heightMm": 5,
-      "imported": true
     },
     {
       "id": "7-55",
@@ -2138,6 +2136,13 @@
       "wikiTitle": "Bit - Low Cyclone"
     },
     {
+      "id": "I",
+      "name": "Ignition",
+      "type": "attack",
+      "note": "Aus dem Beyblade Wiki übernommen und geprüft.",
+      "wikiTitle": "Bit - Ignition"
+    },
+    {
       "id": "M",
       "name": "Merge",
       "type": "balance",
@@ -2176,14 +2181,6 @@
       "imported": true,
       "note": "Aus dem Beyblade Wiki übernommen und geprüft.",
       "wikiTitle": "Bit - Trans Kick"
-    },
-    {
-      "id": "I",
-      "name": "Ignition",
-      "type": "attack",
-      "imported": true,
-      "note": "Aus dem Beyblade Wiki übernommen und geprüft.",
-      "wikiTitle": "Bit - Ignition"
     },
     {
       "id": "Y",
@@ -2600,6 +2597,30 @@
       "rarity": "limited",
       "note": "Event-Limited, erschienen am 29.08.2026 für Xtreme-Gear-Sports-Events.",
       "priceJpy": 2700
+    },
+    {
+      "code": "CX-00-BBMC",
+      "name": "Starter Bahamut Blitz BK1-50I Metal Coat: Black",
+      "kind": "starter",
+      "verified": true,
+      "bladeId": "BahamutBlitz",
+      "ratchetId": "1-50",
+      "bitId": "I",
+      "includesLauncher": true,
+      "rarity": "limited",
+      "note": "B4 Limited mit Roblox-Item: Verkauf beim GP Final 2026 in Bangkok, in Japan ab 26.12.2026 in B4-Stores."
+    },
+    {
+      "code": "BX-00-CDMC",
+      "name": "Starter Cobalt Dragoon 2-60C Metal Coat: Black",
+      "kind": "starter",
+      "verified": true,
+      "bladeId": "CobaltDragoon",
+      "ratchetId": "2-60",
+      "bitId": "C",
+      "includesLauncher": true,
+      "rarity": "limited",
+      "note": "B4 Limited in Schwarz. Linksdreher – Launcher für Linksdrehung beiliegend."
     },
     {
       "code": "BX-05",

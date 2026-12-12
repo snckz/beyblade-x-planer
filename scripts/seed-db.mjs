@@ -41,9 +41,10 @@ const blades = [
   B('WizardArc', 'CX', 'stamina', 'right', true, { note: 'CX: Lock Chip + Main Blade + Assist Blade (R).' }),
   B('PerseusDark', 'CX', 'defense', 'right', false, { note: 'CX: Assist Blade (B).' }),
   B('KnightFortress', 'CX', 'defense', 'right', false, { note: 'CX: Assist Blade (GV).', wikiTitle: 'KnightFortress GV8-70UN' }),
+  B('BahamutBlitz', 'CX', 'attack', 'right', true, { note: 'CX: Assist Blade (BK).', wikiTitle: 'BahamutBlitz BK1-50I' }),
 ];
 
-const ratchetIds = ['0-70','0-80','1-60','1-70','1-80','2-60','2-70','2-80','3-60','3-70','3-80','3-85','4-50','4-55','4-60','4-70','4-80','5-60','5-70','5-80','6-60','6-70','6-80','7-60','7-70','7-80','8-70','9-60','9-65','9-70','9-80'];
+const ratchetIds = ['0-70','0-80','1-50','1-60','1-70','1-80','2-60','2-70','2-80','3-60','3-70','3-80','3-85','4-50','4-55','4-60','4-70','4-80','5-60','5-70','5-80','6-60','6-70','6-80','7-60','7-70','7-80','8-70','9-60','9-65','9-70','9-80'];
 const ratchets = ratchetIds.map((id) => {
   const [c, h] = id.split('-').map(Number);
   return { id, contacts: c === 0 ? null : c, heightMm: h / 10, ...(c === 0 ? { note: 'Sonderform ohne klassische Zacken.' } : {}) };
@@ -60,6 +61,7 @@ const bits = [
   T('N', 'Needle', 'defense'), T('HN', 'High Needle', 'defense'), T('GN', 'Gear Needle', 'defense'), T('UN', 'Under Needle', 'defense'),
   T('S', 'Spike', 'defense'), T('D', 'Dot', 'defense'), T('BS', 'Bound Spike', 'defense'), T('W', 'Wedge', 'defense', true), T('WW', 'Wall Wedge', 'defense', false, 'Gehört zu Vanish Lucifer.'),
   T('LC', 'Low Cyclone', 'attack', false, 'Neues Bit von Luster Dragoon (BX-52), Release 10.10.2026.', { wikiTitle: 'Bit - Low Cyclone' }),
+  T('I', 'Ignition', 'attack', false, 'Aus dem Beyblade Wiki übernommen und geprüft.', { wikiTitle: 'Bit - Ignition' }),
 ];
 
 const P = (code, name, kind, verified, extra = {}) => ({ code, name, kind, verified, ...extra });
@@ -95,6 +97,8 @@ const products = [
   P('CX-14', 'KnightFortress GV8-70UN', 'booster', false, bey('KnightFortress', '8-70', 'UN')),
   P('BX-00-SP', 'Starter Storm Pegasis 3-70RA', 'starter', false, { ...bey('StormPegasus', '3-70', 'RA'), includesLauncher: true, rarity: 'limited', note: 'Limitierte BX-00-Version.' }),
   P('UX-00-GVMC', 'Starter Glory Valkyrie LF Metal Coat: Blue', 'starter', true, { ...bey('GloryValkyrie', undefined, 'LF'), includesLauncher: true, rarity: 'limited', note: 'Event-Limited, erschienen am 29.08.2026 für Xtreme-Gear-Sports-Events.' }),
+  P('CX-00-BBMC', 'Starter Bahamut Blitz BK1-50I Metal Coat: Black', 'starter', true, { ...bey('BahamutBlitz', '1-50', 'I'), includesLauncher: true, rarity: 'limited', note: 'B4 Limited mit Roblox-Item: Verkauf beim GP Final 2026 in Bangkok, in Japan ab 26.12.2026 in B4-Stores.' }),
+  P('BX-00-CDMC', 'Starter Cobalt Dragoon 2-60C Metal Coat: Black', 'starter', true, { ...bey('CobaltDragoon', '2-60', 'C'), includesLauncher: true, rarity: 'limited', note: 'B4 Limited in Schwarz. Linksdreher – Launcher für Linksdrehung beiliegend.' }),
 ];
 
 // Lesbare Produktnamen: „Starter DranSword 3-60F“ → „Starter Dran Sword 3-60F“.
