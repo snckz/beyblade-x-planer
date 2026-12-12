@@ -44,6 +44,61 @@ export function resaleFactor(resale: MarketResale | undefined, product: Pick<Pro
   return low && retail ? low / retail : null;
 }
 
+const date = (iso: string) => fmtDate(new Date(`${iso}T12:00:00`), { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Betrag aus Euro in eine andere Währung – null, wenn der Kurs fehlt */
+function fromEur(eur: number, cur: MarketResale['cur'], rates: Rates | null): number | null {
+  if (cur === 'EUR') return eur;
+  const rate = cur === 'JPY' ? rates?.JPY : cur === 'THB' ? rates?.THB : rates?.USD;
+  return rate && rate > 0 ? eur * rate : null;
+}
+
+/** Kaufen im Laden gegen Verkaufen auf dem Zweitmarkt – alle Beträge in der Währung des Ladenpreises */
+export interface ResaleDeal {
+  cur: 'THB' | 'EUR';
+  /** eingetippter Ladenpreis */
+  buy: number;
+  /** Zweitmarkt-Untergrenze */
+  sell: number;
+  /** Obergrenze, wenn eine Spanne belegt ist */
+  sellHigh?: number;
+  /** sell − buy: vor Gebühren und Versand */
+  diff: number;
+  /** sell ÷ buy */
+  factor: number;
+  basis: MarketResale['basis'];
+  /** Datum des Zweitmarkt-Preises, ausgeschrieben */
+  date: string;
+  /** Preis älter als RESALE_STALE_DAYS */
+  stale: boolean;
+}
+
+/**
+ * Was bringt der Kauf zum eingetippten Ladenpreis, gemessen am belegten Zweitmarkt-Preis? Gerechnet wird nur mit dem
+ * Preis aus market.json und den geladenen Kursen – ohne beides gibt es keinen Vergleich (null), nichts wird geschätzt.
+ */
+export function resaleDeal(price: { amount: number; cur: 'THB' | 'EUR' } | null | undefined, resale: MarketResale | undefined, rates: Rates | null, now = Date.now()): ResaleDeal | null {
+  if (!price || !(price.amount > 0) || !resale) return null;
+  const to = (amount: number) => {
+    const eur = toEur(amount, resale.cur, rates);
+    return eur === null ? null : fromEur(eur, price.cur, rates);
+  };
+  const sell = to(resale.low);
+  if (sell === null) return null;
+  const high = resale.high && resale.high > resale.low ? to(resale.high) : null;
+  return {
+    cur: price.cur,
+    buy: price.amount,
+    sell,
+    ...(high !== null ? { sellHigh: high } : {}),
+    diff: sell - price.amount,
+    factor: sell / price.amount,
+    basis: resale.basis,
+    date: date(resale.asOf),
+    stale: now - Date.parse(`${resale.asOf}T12:00:00`) > RESALE_STALE_DAYS * 86400000,
+  };
+}
+
 export interface MarketView {
   access: MarketAccess;
   label: string;
@@ -60,8 +115,6 @@ export interface MarketView {
   /** Ein Satz: Was heißt das fürs Kaufen? */
   verdict: string;
 }
-
-const date = (iso: string) => fmtDate(new Date(`${iso}T12:00:00`), { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function marketView(item: MarketItem, product: Pick<Product, 'priceJpy'> | undefined, rates: Rates | null, now = Date.now()): MarketView {
   const r = item.resale;

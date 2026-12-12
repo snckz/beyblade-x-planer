@@ -2,7 +2,7 @@
 // Zweitmarkt kosten. Gezeigt wird nur, was mit Quelle und Datum belegt ist.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { marketFor, marketView, resaleFactor, toEur, RESALE_STALE_DAYS } from '../src/lib/market';
+import { marketFor, marketView, resaleDeal, resaleFactor, toEur, RESALE_STALE_DAYS } from '../src/lib/market';
 import { limitedProducts } from '../src/lib/limited';
 // @ts-expect-error – JS-Modul ohne Typen
 import { validateMarket } from '../scripts/validate-data.mjs';
@@ -143,5 +143,52 @@ describe('Marktdaten laden', () => {
     vi.resetModules();
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('offline'))));
     expect(await (await import('../src/lib/data')).loadMarket()).toEqual({ updatedAt: '', items: [] });
+  });
+});
+
+describe('Kaufen gegen Verkaufen (resaleDeal)', () => {
+  const asking = { low: 98, cur: 'USD' as const, basis: 'asking' as const, asOf: '2026-11-28', url: 'https://www.ebay.com/p/1' };
+
+  it('rechnet den Zweitmarkt-Preis in die Währung des Ladenpreises um', () => {
+    const eur = resaleDeal({ amount: 10, cur: 'EUR' }, asking, rates, NOW)!;
+    expect(eur.cur).toBe('EUR');
+    expect(eur.buy).toBe(10);
+    expect(eur.sell).toBeCloseTo(98 / 1.0846, 6);
+    expect(eur.diff).toBeCloseTo(98 / 1.0846 - 10, 6);
+    expect(eur.factor).toBeCloseTo(98 / 1.0846 / 10, 6);
+    expect(eur.basis).toBe('asking');
+    expect(eur.stale).toBe(false);
+    const thb = resaleDeal({ amount: 569, cur: 'THB' }, asking, rates, NOW)!;
+    expect(thb.sell).toBeCloseTo((98 / 1.0846) * 36.725, 6);
+    expect(thb.diff).toBeCloseTo((98 / 1.0846) * 36.725 - 569, 6);
+  });
+
+  it('gibt eine belegte Spanne weiter und rechnet mit der Untergrenze', () => {
+    const d = resaleDeal({ amount: 20, cur: 'EUR' }, { ...asking, low: 5000, high: 8000, cur: 'JPY', basis: 'sold' }, rates, NOW)!;
+    expect(d.sell).toBeCloseTo(5000 / 174.25, 6);
+    expect(d.sellHigh).toBeCloseTo(8000 / 174.25, 6);
+    expect(d.diff).toBeCloseTo(5000 / 174.25 - 20, 6);
+    expect(d.basis).toBe('sold');
+  });
+
+  it('Ladenpreis über dem Zweitmarkt: negativer Unterschied', () => {
+    const d = resaleDeal({ amount: 150, cur: 'EUR' }, asking, rates, NOW)!;
+    expect(d.diff).toBeLessThan(0);
+    expect(d.factor).toBeLessThan(1);
+  });
+
+  it('ohne Ladenpreis, ohne Zweitmarkt-Preis oder ohne Kurs: kein Vergleich', () => {
+    expect(resaleDeal(null, asking, rates)).toBeNull();
+    expect(resaleDeal({ amount: 0, cur: 'EUR' }, asking, rates)).toBeNull();
+    expect(resaleDeal({ amount: 10, cur: 'EUR' }, undefined, rates)).toBeNull();
+    expect(resaleDeal({ amount: 10, cur: 'EUR' }, asking, null)).toBeNull();
+    expect(resaleDeal({ amount: 10, cur: 'EUR' }, asking, { ...rates, USD: undefined })).toBeNull();
+    // gleiche Währung braucht keinen Kurs
+    expect(resaleDeal({ amount: 10, cur: 'EUR' }, { ...asking, cur: 'EUR' }, null)!.sell).toBe(98);
+  });
+
+  it('merkt an, wenn der Zweitmarkt-Preis alt ist', () => {
+    const old = Date.parse('2026-11-28T12:00:00') + (RESALE_STALE_DAYS + 1) * 86400000;
+    expect(resaleDeal({ amount: 10, cur: 'EUR' }, asking, rates, old)!.stale).toBe(true);
   });
 });

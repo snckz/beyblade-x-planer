@@ -17,10 +17,11 @@ import { useModal } from '../lib/useModal';
 import { BeyImage } from './BeyImage';
 import { ProductList } from './ProductList';
 import { MarketNote } from './MarketNote';
+import { ResaleDeal } from './ResaleDeal';
 import { Camera, ChevronLeft, Heart, ScanBarcode } from 'lucide-preact';
 import { useBarcodeCamera } from '../lib/barcodeCamera';
 import { isStoreCode } from '../lib/barcode';
-import { marketFor } from '../lib/market';
+import { marketFor, resaleDeal } from '../lib/market';
 import { RARITY_LABEL, rarityOf } from '../lib/rarity';
 import { useLimitedUnlocked } from '../lib/limitedUnlock';
 import { attachEdgeBack, slideBack } from '../lib/edgeBack';
@@ -526,6 +527,9 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
   const unlocked = useLimitedUnlocked();
   const marketItem = unlocked ? marketFor(market, product.code) : undefined;
   const rarity = rarityOf(product);
+  // Kaufen gegen Verkaufen: nur mit eingetipptem Ladenpreis und belegtem Zweitmarkt-Preis
+  const resale = marketItem?.resale;
+  const deal = resaleDeal(state.shopPrices[product.code], resale, rates);
   const isRandom = product.kind === 'random-booster';
   const group = useMemo(() => db.products.filter((p) => p.kind === product.kind && groupKey(p) === groupKey(product)), [db, product]);
   const price = state.shopPrices[product.code] ?? null;
@@ -635,6 +639,11 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
               </span>
             )}
           </p>
+          {deal ? (
+            <ResaleDeal deal={deal} />
+          ) : (
+            resale && <p class="fineprint">{price ? tr('Kein Vergleich mit dem Zweitmarkt möglich – die Wechselkurse fehlen.') : tr('Ladenpreis eintippen – dann siehst du Kaufen und Verkaufen im Vergleich.')}</p>
+          )}
         </div>
       )}
 

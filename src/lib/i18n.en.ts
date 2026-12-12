@@ -900,6 +900,20 @@ export const EN: Record<string, string> = {
   'Code oder Name, z. B. BX-00': 'Code or name, e.g. BX-00',
   'Code oder Namen eintippen oder den Barcode auf der Packung scannen – du bekommst sofort die Bewertung: kaufen oder nicht. Bei limitierten Packungen steht die Einschätzung dabei.': 'Type a code or name, or scan the barcode on the pack – you get the verdict right away: buy or skip. Limited packs also show the assessment.',
   '{0} – dazu gibt es noch keine belegte Einschätzung zu Zugang und Zweitmarkt.': '{0} – no sourced assessment of availability and resale yet.',
+  '+{0} über deinem Kaufpreis (etwa {1}×)': '+{0} above your purchase price (about {1}×)',
+  '+{0} über deinem Kaufpreis (+{1} %)': '+{0} above your purchase price (+{1}%)',
+  '{0} unter deinem Kaufpreis – im Laden zahlst du mehr, als der Zweitmarkt verlangt.': '{0} below your purchase price – the shop charges more than the resale market asks.',
+  'Kaufen und Verkaufen im Vergleich': 'Buying and selling compared',
+  'Kaufen': 'Buy',
+  'dein Preis im Laden': 'your price in the shop',
+  'Verkaufen': 'Sell',
+  'Angebote auf dem Zweitmarkt': 'listings on the resale market',
+  'Verkäufe auf dem Zweitmarkt': 'sales on the resale market',
+  'Laufende Angebote vom {0}, keine erzielten Verkäufe.': 'Listings as of {0}, not completed sales.',
+  'Erzielte Verkäufe vom {0}.': 'Completed sales as of {0}.',
+  'Gebühren und Versand gehen beim Verkaufen noch ab.': 'Fees and shipping still come off when you sell.',
+  'Kein Vergleich mit dem Zweitmarkt möglich – die Wechselkurse fehlen.': 'No comparison with the resale market – exchange rates are missing.',
+  'Ladenpreis eintippen – dann siehst du Kaufen und Verkaufen im Vergleich.': 'Enter the shop price to compare buying and selling.',
 };
 
 // Texte aus den Daten (Notizen zu Teilen und Produkten, Termine). Neue Datentexte erscheinen auf Deutsch, bis hier ein
