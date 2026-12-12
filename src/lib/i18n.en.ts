@@ -896,6 +896,10 @@ export const EN: Record<string, string> = {
   '(kann veraltet sein)': '(may be outdated)',
   'Quelle:': 'Source:',
   'Einschätzung und Zweitmarkt-Preise kommen aus dem wöchentlichen Daten-Abgleich, immer mit Quelle und Datum. Wo nichts steht, gibt es noch keine belegten Angaben. Zweitmarkt-Preise sind Richtwerte, keine Zusage.': 'Assessment and resale prices come from the weekly data update, always with source and date. Where nothing is shown, there is no verified information yet. Resale prices are rough guides, not a promise.',
+  'Kaufberatung': 'Buying advice',
+  'Code oder Name, z. B. BX-00': 'Code or name, e.g. BX-00',
+  'Code oder Namen eintippen oder den Barcode auf der Packung scannen – du bekommst sofort die Bewertung: kaufen oder nicht. Bei limitierten Packungen steht die Einschätzung dabei.': 'Type a code or name, or scan the barcode on the pack – you get the verdict right away: buy or skip. Limited packs also show the assessment.',
+  '{0} – dazu gibt es noch keine belegte Einschätzung zu Zugang und Zweitmarkt.': '{0} – no sourced assessment of availability and resale yet.',
 };
 
 // Texte aus den Daten (Notizen zu Teilen und Produkten, Termine). Neue Datentexte erscheinen auf Deutsch, bis hier ein

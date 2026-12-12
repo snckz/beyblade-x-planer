@@ -1,6 +1,6 @@
 import { tr } from '../lib/i18n';
 import { useRef, useState } from 'preact/hooks';
-import type { Database } from '../lib/types';
+import type { Database, Product } from '../lib/types';
 import type { UserState } from '../lib/storage';
 import { newId } from '../lib/storage';
 import { CUR_SIGN, LIMITED_CURS, LIMITED_MAX, LIMITED_NAME_MAX, LIMITED_NOTE_MAX, formatLimitedPrice, limitedProducts, openLimited, type LimitedCur, type LimitedItem } from '../lib/limited';
@@ -8,16 +8,18 @@ import { setLimitedUnlocked, UNLOCK_TAPS } from '../lib/limitedUnlock';
 import { purchaseCodes } from '../lib/data';
 import { parsePrice, priceHint } from '../lib/price';
 import { RARITY_LABEL, rarityOf } from '../lib/rarity';
-import { marketFor, marketView } from '../lib/market';
-import type { MarketItem, Product, Rates } from '../lib/types';
+import { marketFor } from '../lib/market';
 import { displayProductName, regionLabel } from '../lib/names';
 import { nb } from '../lib/analysis';
 import { useModal } from '../lib/useModal';
 import { useApp } from '../lib/context';
 import { showUndo } from '../lib/undo';
 import { BeyImage } from './BeyImage';
+import { MarketNote } from './MarketNote';
+import { ProductList } from './ProductList';
 import { SwipeRow } from './SwipeRow';
-import { Check, Plus } from 'lucide-preact';
+import { Check, Plus, ScanBarcode } from 'lucide-preact';
+import { searchPurchases } from '../lib/photo';
 
 interface Props {
   db: Database;
@@ -35,44 +37,12 @@ interface Draft {
   note: string;
 }
 const EMPTY_DRAFT: Draft = { id: null, name: '', price: '', cur: 'EUR', note: '' };
-
-/**
- * Einschätzung einer limitierten Packung: wie man sie bekommt, was sie auf dem Zweitmarkt kostet und was das fürs
- * Kaufen heißt (lib/market.ts). Alle Angaben tragen Quelle und Datum; ohne belegte Daten erscheint nichts.
- */
-function MarketNote({ item, product, rates }: { item: MarketItem; product: Product; rates: Rates | null }) {
-  const v = marketView(item, product, rates);
-  const sources = [...item.sources, ...(item.resale ? [{ name: new URL(item.resale.url).hostname.replace(/^www\./, ''), url: item.resale.url }] : [])];
-  return (
-    <div class="market">
-      <span class={`market-chip is-${v.access}`}>{v.label}</span>
-      <span class="market-verdict">{v.verdict}</span>
-      <span class="market-line">{v.note}</span>
-      {v.resale && (
-        <span class="market-line">
-          {tr('Zweitmarkt:')} {v.resale}
-          {v.factor ? ` · ${v.factor}` : ''} · {tr('Stand {0}', v.resaleDate)}
-          {v.stale ? ` ${tr('(kann veraltet sein)')}` : ''}
-        </span>
-      )}
-      <span class="market-line market-src">
-        {sources.length === 1 ? tr('Quelle:') : tr('Quellen:')}{' '}
-        {sources.map((src, i) => (
-          <span key={src.url}>
-            {i > 0 && ', '}
-            <a href={src.url} target="_blank" rel="noopener noreferrer">
-              {src.name}
-            </a>
-          </span>
-        ))}
-      </span>
-    </div>
-  );
-}
+/** So viele Treffer zeigt die Kaufberatung höchstens */
+const ADVICE_MAX = 20;
 
 /**
  * Kaufliste für limitierte Ware im eigenen Fenster (versteckter Bereich, siehe lib/limitedUnlock.ts):
- * oben die Liste, darunter ein eigener Eintrag (Name, Preis, Notiz) und die limitierten Packungen, die die App kennt.
+ * oben die Kaufberatung (Code eintippen oder Barcode scannen → Bewertung im Kauf-Check), dann die Liste, darunter ein eigener Eintrag (Name, Preis, Notiz) und die limitierten Packungen, die die App kennt.
  * Packungen aus der App wandern mit „Gekauft“ in die Sammlung; eigene Einträge werden abgehakt und bleiben stehen.
  */
 export default function LimitedList({ db, state, update, onClose }: Props) {
@@ -81,6 +51,7 @@ export default function LimitedList({ db, state, update, onClose }: Props) {
   const { rates, openCheck, market } = useApp();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
 
   const items = state.limited;
@@ -151,6 +122,13 @@ export default function LimitedList({ db, state, update, onClose }: Props) {
     close();
   };
 
+  /** Zusatz in der Trefferliste der Kaufberatung: limitiert? schon in der Sammlung? */
+  const adviceNote = (p: Product) => {
+    const rarity = rarityOf(p);
+    const parts = [rarity === 'limited' || rarity === 'ultra' ? RARITY_LABEL[rarity] : '', (state.owned[p.code] ?? 0) > 0 ? tr('hast du schon') : ''].filter(Boolean);
+    return parts.length ? parts.join(' · ') : undefined;
+  };
+
   const open = openLimited(items);
   return (
     <div ref={ref} class="live shop limited" role="dialog" aria-modal="true" aria-label={tr('Limitierte Ware')} tabIndex={-1}>
@@ -162,6 +140,37 @@ export default function LimitedList({ db, state, update, onClose }: Props) {
       </div>
 
       <div class="shop-body stack">
+        <section class="section">
+          <div class="section-head">
+            <h2>{tr('Kaufberatung')}</h2>
+          </div>
+          <div class="card limited-advice">
+            <div class="limited-advice-row">
+              <label class="shop-input">
+                <span class="sr-only">{tr('Packung eintippen')}</span>
+                <input
+                  type="search"
+                  value={query}
+                  onInput={(e) => setQuery(e.currentTarget.value)}
+                  placeholder={tr('Code oder Name, z. B. BX-00')}
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellcheck={false}
+                />
+              </label>
+              <button type="button" class="btn btn-primary" onClick={() => openCheck(undefined, 'live')}>
+                <ScanBarcode aria-hidden="true" /> {tr('Scannen')}
+              </button>
+            </div>
+            {query.trim().length >= 2 ? (
+              <ProductList db={db} list={searchPurchases(query, db, ADVICE_MAX)} onPick={(p) => openCheck(p.code)} note={adviceNote} />
+            ) : (
+              <p class="fineprint">{tr('Code oder Namen eintippen oder den Barcode auf der Packung scannen – du bekommst sofort die Bewertung: kaufen oder nicht. Bei limitierten Packungen steht die Einschätzung dabei.')}</p>
+            )}
+          </div>
+        </section>
+
         <section class="section">
           <div class="section-head">
             <h2>{tr('Kaufliste{0}', open ? ` (${open})` : '')}</h2>

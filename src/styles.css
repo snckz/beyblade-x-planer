@@ -3577,6 +3577,16 @@ button.lex-row-art { cursor: zoom-in; }
 /* Einschätzung einer limitierten Packung (Zugang, Zweitmarkt) – eigene Zeile unter dem Eintrag */
 .limited .add-list .row { flex-wrap: wrap; row-gap: var(--s-2); }
 .limited .add-list .row-main { flex: 1 1 0; min-width: min(150px, 50%); }
+/* Kaufberatung im Fenster „Limitierte Ware“: Suchfeld über die ganze Breite, Scan-Knopf darunter, dann die Treffer.
+   Das Feld sieht aus wie die Felder des Formulars darunter (kein zweiter Rahmen um das Eingabefeld). */
+.limited-advice { display: grid; gap: var(--s-3); padding: var(--s-4); }
+.limited-advice-row { display: grid; gap: var(--s-2); }
+.limited-advice-row .shop-input { flex: none; padding: 0; min-height: 0; border: 0; background: none; }
+.limited-advice-row .shop-input input { width: 100%; font: inherit; font-size: 16px; }
+.limited-advice-row .btn { justify-content: center; min-height: 48px; }
+.limited-advice-row .btn .lucide { width: 18px; height: 18px; }
+.limited-advice .fineprint { margin: 0; }
+.limited-advice .list .row-note { color: var(--warn); }
 .market { flex: 1 0 100%; display: grid; justify-items: start; gap: 4px; padding-top: var(--s-2); border-top: var(--stroke-1); }
 .market-chip { padding: 3px 9px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; line-height: 1.3; }
 .market-chip.is-easy { background: rgba(62, 212, 138, .14); color: var(--ok); }

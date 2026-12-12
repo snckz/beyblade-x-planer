@@ -4,6 +4,7 @@
 // 3. sonst Blade-Name + Kombo im Text („SWORD DRAN 3-60F“), mit den Schreibweisen aus dem ID-Register
 // Das ist Texterkennung (OCR), keine Bilderkennung: Ein Packungsbild ohne lesbaren Text wird nicht erkannt.
 import type { Database, Product } from './types';
+import { searchProducts } from './data';
 import { createDetector, normalizeGtin, validGtin } from './barcode';
 import { resolveId } from './idRegister';
 import { groupKey } from './price';
@@ -61,6 +62,20 @@ export function findByName(text: string, db: Pick<Database, 'products' | 'blades
     }),
   );
   return db.products.filter((p) => BUYABLE.has(p.kind) && blades.some((b) => b.id === p.bladeId));
+}
+
+/**
+ * Eingetippter Text → kaufbare Packungen: Produktcode („bx05“, „CX-00“), ganzer Name in beliebiger Reihenfolge
+ * („Sword Dran“) oder ein Teil davon. Ein Set oder Random Booster erscheint nur einmal (mit seinem ersten Eintrag –
+ * derselbe Schlüssel wie für Preis und Wunschliste). Gemeinsame Suche für Kauf-Check und Kaufberatung.
+ */
+export function searchPurchases(q: string, db: Pick<Database, 'products' | 'blades'>, limit = 10): Product[] {
+  const head = (p: Product) => db.products.find((x) => x.kind === p.kind && groupKey(x) === groupKey(p)) ?? p;
+  return [...findByCode(q, db), ...findByName(q, db), ...searchProducts(db.products, q, db.blades)]
+    .filter((p) => p.kind !== 'stadium')
+    .map(head)
+    .filter((p, i, a) => a.findIndex((x) => x.code === p.code) === i)
+    .slice(0, limit);
 }
 
 /**

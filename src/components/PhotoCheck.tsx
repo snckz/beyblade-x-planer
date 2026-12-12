@@ -2,22 +2,27 @@ import { tr, dec, fmtNum } from '../lib/i18n';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Database, MetaFeed, Product } from '../lib/types';
 import type { ShopPrice, UserState } from '../lib/storage';
-import { findByCode, findByName, recognizePhoto } from '../lib/photo';
+import { recognizePhoto, searchPurchases } from '../lib/photo';
 import { judgeWithMeta, rateProduct, OVERALL_LABEL, type Rating } from '../lib/rate';
 import { META_TOP, pct } from '../lib/metaUsage';
 import { metaOpponents } from '../lib/battle';
 import type { ScoreCache } from '../lib/optimizer';
-import { contentLabel, purchaseCodes, searchProducts } from '../lib/data';
+import { contentLabel, purchaseCodes } from '../lib/data';
 import { groupKey, refPrice, VERDICT_LABEL, yen } from '../lib/price';
 import { PriceInput } from './PriceInput';
-import { displayName, displayProductName, regionLabel } from '../lib/names';
+import { displayName, displayProductName } from '../lib/names';
 import { nb } from '../lib/analysis';
 import { useApp } from '../lib/context';
 import { useModal } from '../lib/useModal';
 import { BeyImage } from './BeyImage';
+import { ProductList } from './ProductList';
+import { MarketNote } from './MarketNote';
 import { Camera, ChevronLeft, Heart, ScanBarcode } from 'lucide-preact';
 import { useBarcodeCamera } from '../lib/barcodeCamera';
 import { isStoreCode } from '../lib/barcode';
+import { marketFor } from '../lib/market';
+import { RARITY_LABEL, rarityOf } from '../lib/rarity';
+import { useLimitedUnlocked } from '../lib/limitedUnlock';
 import { attachEdgeBack, slideBack } from '../lib/edgeBack';
 
 interface Props {
@@ -189,15 +194,7 @@ export function PhotoCheck({ db, state, update, meta, onClose, initialCode, star
     go({ k: 'live', ready: false });
   };
 
-  // Eingetippter Text: Produktcode („bx05“), ganzer Name in beliebiger Reihenfolge („Sword Dran“) oder Teil davon.
-  // Ein Set oder Random Booster erscheint nur einmal.
-  const textMatches = (q: string): Product[] => {
-    const all = [...findByCode(q, db), ...findByName(q, db), ...searchProducts(db.products, q, db.blades)].filter((p) => p.kind !== 'stadium');
-    return all
-      .map(head)
-      .filter((p, i, a) => a.findIndex((x) => x.code === p.code) === i)
-      .slice(0, 10);
-  };
+  const textMatches = (q: string): Product[] => searchPurchases(q, db);
 
   // Vom Nutzer bestätigt → Barcode darf gelernt werden
   const choose = (p: Product) => {
@@ -507,42 +504,6 @@ function BarcodeNote({ code, learn }: { code: string; learn: boolean }) {
   );
 }
 
-function ProductList({ db, list, onPick, note }: { db: Database; list: Product[]; onPick: (p: Product) => void; note?: (p: Product) => string | undefined }) {
-  if (!list.length) return <p class="muted">{tr('Nichts gefunden.')}</p>;
-  // Sets mit mehreren Kreiseln: alle Kreisel nennen, nicht nur den ersten
-  const title = (p: Product) => {
-    if (p.kind === 'random-booster' && groupKey(p) !== p.code) return tr('{0} Random Booster (Inhalt zufällig)', groupKey(p));
-    if (p.kind !== 'set') return nb(displayProductName(p, db));
-    const members = db.products.filter((x) => x.kind === 'set' && groupKey(x) === groupKey(p));
-    if (members.length < 2) return nb(displayProductName(p, db));
-    // Kreisel beim Namen nennen, lose Ratchets/Bits (Einträge ohne Blade) nur zählen
-    const names = members.flatMap((x) => {
-      const b = db.blades.find((bl) => bl.id === x.bladeId);
-      return b ? [displayName(b)] : [];
-    });
-    const loose = contentLabel(members.filter((x) => !x.bladeId));
-    return tr('{0} Set: {1}', groupKey(p), [...names, ...(loose ? [loose] : [])].join(' + '));
-  };
-  return (
-    <ul class="list">
-      {list.map((p) => (
-        <li key={p.code}>
-          <button type="button" class="row row-btn" onClick={() => onPick(p)}>
-            {p.bladeId && <BeyImage bladeId={p.bladeId} type={db.blades.find((b) => b.id === p.bladeId)?.type ?? 'balance'} size="sm" alt="" zoomable={false} />}
-            <span class="row-main">
-              <span class="row-title">{title(p)}</span>
-              <span class="row-sub">
-                <span class={`region-tag ${p.region === 'hasbro' ? 'hasbro' : 'takara'}`}>{regionLabel(p)}</span> {p.code}
-                {note?.(p) && <span class="row-note"> · {note(p)}</span>}
-              </span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 interface ResultProps {
   db: Database;
   state: UserState;
@@ -560,7 +521,11 @@ interface ResultProps {
 }
 
 function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, onNext, onReassign }: ResultProps) {
-  const { rates } = useApp();
+  const { rates, market } = useApp();
+  // Einschätzung limitierter Packungen (Zugang, Zweitmarkt): nur, wenn der versteckte Bereich eingeschaltet ist
+  const unlocked = useLimitedUnlocked();
+  const marketItem = unlocked ? marketFor(market, product.code) : undefined;
+  const rarity = rarityOf(product);
   const isRandom = product.kind === 'random-booster';
   const group = useMemo(() => db.products.filter((p) => p.kind === product.kind && groupKey(p) === groupKey(product)), [db, product]);
   const price = state.shopPrices[product.code] ?? null;
@@ -631,6 +596,11 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
           <p class="fineprint">
             {tr('Dein bestes Deck danach:')} {main.deck.map((c) => nb(`${db.blades.find((b) => b.id === c.combo.bladeId)?.name ?? c.combo.bladeId} ${c.combo.ratchetId ?? ''}${c.combo.bitId}`)).join(' · ')}
           </p>
+        )}
+        {marketItem ? (
+          <MarketNote item={marketItem} product={product} rates={rates} />
+        ) : (
+          unlocked && (rarity === 'limited' || rarity === 'ultra') && <p class="fineprint">{tr('{0} – dazu gibt es noch keine belegte Einschätzung zu Zugang und Zweitmarkt.', RARITY_LABEL[rarity])}</p>
         )}
       </div>
 

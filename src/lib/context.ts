@@ -15,7 +15,8 @@ export interface AppCtx {
   /** Zeigt das Foto eines Teils groß an (Standard: Blade) */
   openImage: (id: string, kind?: ImageKind) => void;
   /** „Kaufen?“ – öffnet den Kauf-Check direkt mit Bewertung für diese Packung */
-  openCheck: (code: string) => void;
+  /** Kauf-Check öffnen: mit der Bewertung dieser Packung, ohne Code auf der Startseite – oder gleich mit der Kamera */
+  openCheck: (code?: string, start?: 'live') => void;
   /** Öffnet die Kaufliste für limitierte Ware (versteckter Bereich) */
   openLimited: () => void;
   /** wie oft ein Produkt in der Sammlung ist */

@@ -314,10 +314,10 @@ export function App() {
   const closeDetail = useCallback(() => setDetail(null), []);
   const openImage = useCallback((id: string, kind: ImageKind = 'blade') => setZoom({ id, kind }), []);
   const closeZoom = useCallback(() => setZoom(null), []);
-  const [check, setCheck] = useState<string | null>(null);
-  const openCheck = useCallback((code: string) => {
+  const [check, setCheck] = useState<{ code?: string; start?: 'live' } | null>(null);
+  const openCheck = useCallback((code?: string, start?: 'live') => {
     setDetail(null); // Detailseite schließen, sonst liegen zwei Fenster übereinander
-    setCheck(code);
+    setCheck({ ...(code ? { code } : {}), ...(start ? { start } : {}) });
   }, []);
   const closeCheck = useCallback(() => setCheck(null), []);
   // Versteckter Bereich „Limitierte Ware“: fünfmal schnell aufs Logo tippen schaltet ihn ein und öffnet ihn
@@ -470,7 +470,7 @@ export function App() {
         {db && check && (
           <ErrorBoundary>
             <Suspense fallback={null}>
-              <PhotoCheck key={check} db={db} state={state} update={update} meta={meta} initialCode={check} onClose={closeCheck} />
+              <PhotoCheck key={check.code ?? check.start ?? 'start'} db={db} state={state} update={update} meta={meta} initialCode={check.code} start={check.start} onClose={closeCheck} />
             </Suspense>
           </ErrorBoundary>
         )}

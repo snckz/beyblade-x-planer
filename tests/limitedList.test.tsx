@@ -233,6 +233,51 @@ describe('Fenster „Limitierte Ware“', () => {
   });
 });
 
+describe('Kaufberatung im Fenster', () => {
+  const search = (view: ReturnType<typeof show>) => view.getByRole('searchbox') as HTMLInputElement;
+  const hits = (view: ReturnType<typeof show>) => [...view.container.querySelectorAll<HTMLElement>('.limited-advice .row-btn')];
+
+  it('ohne Eingabe: Hinweis statt Trefferliste', () => {
+    const view = show();
+    expect(search(view).placeholder).toBe('Code oder Name, z. B. BX-00');
+    expect(hits(view)).toHaveLength(0);
+    expect(view.container.querySelector('.limited-advice .fineprint')!.textContent).toContain('Barcode auf der Packung scannen');
+    type(search(view), 'B');
+    expect(hits(view)).toHaveLength(0);
+  });
+
+  it('„BX-00“ eintippen → Packung antippen öffnet den Kauf-Check mit der Bewertung', () => {
+    const view = show();
+    type(search(view), 'BX-00');
+    const rows = hits(view);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.textContent).toContain('BX-00-SP');
+    expect(rows[0]!.textContent).toContain('Limitiert');
+    fireEvent.click(rows[0]!);
+    expect(openCheck).toHaveBeenCalledWith('BX-00-SP');
+  });
+
+  it('findet auch normale Packungen und zeigt, was schon in der Sammlung ist', () => {
+    const view = show({ owned: { 'BX-01': 1 } });
+    type(search(view), 'BX-01');
+    const row = hits(view).find((r) => r.textContent?.includes('BX-01'))!;
+    expect(row.textContent).toContain('hast du schon');
+    expect(row.textContent).not.toContain('Limitiert');
+  });
+
+  it('nichts gefunden: Meldung', () => {
+    const view = show();
+    type(search(view), 'gibtesnicht');
+    expect(view.container.querySelector('.limited-advice')!.textContent).toContain('Nichts gefunden.');
+  });
+
+  it('„Scannen“ öffnet den Kauf-Check gleich mit der Kamera', () => {
+    const view = show();
+    fireEvent.click(view.getByRole('button', { name: 'Scannen' }));
+    expect(openCheck).toHaveBeenCalledWith(undefined, 'live');
+  });
+});
+
 describe('Eintrag in der Sammlung', () => {
   const collection = (state: Partial<UserState> = {}) =>
     render(

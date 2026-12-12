@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { Database } from '../src/lib/types';
-import { findByCode, findByName } from '../src/lib/photo';
+import { findByCode, findByName, searchPurchases } from '../src/lib/photo';
 import { groupKey, parsePrice, sumPrices } from '../src/lib/price';
 import { purchaseCodes } from '../src/lib/data';
 import { judgeWithMeta, rateProduct } from '../src/lib/rate';
@@ -14,6 +14,28 @@ import { advise } from '../src/lib/advisor';
 const db = JSON.parse(readFileSync(new URL('../public/data/db.json', import.meta.url), 'utf8')) as Database;
 const opponents = ARCHETYPES.map((c) => toBey(db, c)).filter((b): b is Bey => !!b);
 const codes = (list: { code: string }[]) => list.map((p) => p.code);
+
+describe('Suche nach kaufbaren Packungen (Kauf-Check und Kaufberatung)', () => {
+  it('findet die 00er-Packungen über den Code – mit und ohne Bindestrich', () => {
+    expect(codes(searchPurchases('BX-00', db))).toEqual(['BX-00-SP']);
+    expect(codes(searchPurchases('bx00', db))).toEqual(['BX-00-SP']);
+    const cx = codes(searchPurchases('CX-00', db, 20));
+    expect(cx).toContain('CX-00-01');
+    expect(cx.every((c) => c.startsWith('CX-00-'))).toBe(true);
+    expect(new Set(cx).size).toBe(cx.length);
+  });
+
+  it('findet über den Namen und zeigt einen Random Booster nur einmal', () => {
+    expect(codes(searchPurchases('bahamut', db))).toContain('CX-13');
+    expect(codes(searchPurchases('BX-08', db))).toEqual(['BX-08-01']);
+  });
+
+  it('hält sich an die Obergrenze und lässt Stadien weg', () => {
+    expect(searchPurchases('BX-0', db, 3)).toHaveLength(3);
+    expect(searchPurchases('BX', db, 500).some((p) => p.kind === 'stadium')).toBe(false);
+    expect(searchPurchases('gibtesnicht', db)).toEqual([]);
+  });
+});
 
 describe('Foto-Erkennung (Text → Produkt)', () => {
   it('findet Produktcodes auch mit typischen OCR-Fehlern', () => {
