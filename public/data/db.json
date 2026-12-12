@@ -2608,7 +2608,8 @@
       "bitId": "I",
       "includesLauncher": true,
       "rarity": "limited",
-      "note": "B4 Limited mit Roblox-Item: Verkauf beim GP Final 2026 in Bangkok, in Japan ab 26.12.2026 in B4-Stores."
+      "note": "B4 Limited mit Roblox-Item: Verkauf beim GP Final 2026 in Bangkok, in Japan ab 26.12.2026 in B4-Stores.",
+      "priceJpy": null
     },
     {
       "code": "BX-00-CDMC",
@@ -2620,7 +2621,8 @@
       "bitId": "C",
       "includesLauncher": true,
       "rarity": "limited",
-      "note": "B4 Limited in Schwarz. Linksdreher – Launcher für Linksdrehung beiliegend."
+      "note": "B4 Limited in Schwarz. Linksdreher – Launcher für Linksdrehung beiliegend.",
+      "priceJpy": 2321
     },
     {
       "code": "BX-05",

@@ -3,7 +3,7 @@
   "listTitle": "List of Beyblade X products (Takara Tomy)",
   "codes": 102,
   "listLength": 18046,
-  "fetched": 0,
+  "fetched": 2,
   "added": {
     "blades": [],
     "ratchets": [],
@@ -115,5 +115,5 @@
       ]
     }
   ],
-  "prices": 0
+  "prices": 1
 }
