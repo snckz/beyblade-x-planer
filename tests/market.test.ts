@@ -22,10 +22,15 @@ describe('market.json im Projekt', () => {
     expect(validateMarket(feed, db, feed.updatedAt)).toEqual([]);
   });
 
-  it('enthält nur limitierte Packungen, die die App kennt', () => {
+  it('enthält nur Packungen, die die App kennt – darunter die limitierten Sondermodelle', () => {
+    const known = new Set(db.products.map((p) => p.code));
     const limited = new Set(limitedProducts(db).map((p) => p.code));
     expect(feed.items.length).toBeGreaterThan(0);
-    for (const i of feed.items) expect(limited.has(i.code), i.code).toBe(true);
+    for (const i of feed.items) expect(known.has(i.code), i.code).toBe(true);
+    for (const code of ['UX-00-GVMC', 'CX-00-BBMC', 'BX-00-CDMC']) {
+      expect(limited.has(code), code).toBe(true);
+      expect(feed.items.some((i) => i.code === code), code).toBe(true);
+    }
   });
 
   it('jede Angabe hat Quelle und Datum; englische Fassung der Begründung vorhanden', () => {

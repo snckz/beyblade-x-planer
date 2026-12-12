@@ -8,7 +8,7 @@ import { PhotoCheck } from '../src/components/PhotoCheck';
 import { AppContext, type AppCtx } from '../src/lib/context';
 import { resetLimitedUnlockForTests, setLimitedUnlocked } from '../src/lib/limitedUnlock';
 import { EMPTY_STATE, type UserState } from '../src/lib/storage';
-import type { Database, MarketFeed } from '../src/lib/types';
+import type { Database, MarketFeed, MetaFeed } from '../src/lib/types';
 
 const db = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/db.json'), 'utf8')) as Database;
 const PACK = 'UX-00-GVMC';
@@ -27,6 +27,8 @@ const open = (code: string, shopPrices: UserState['shopPrices'] = {}, value: App
     </AppContext.Provider>,
   );
 const deal = () => document.querySelector<HTMLElement>('.deal');
+const card = () => document.querySelector<HTMLElement>('.resale-card');
+const points = () => [...document.querySelectorAll<HTMLElement>('.resale-points li')].map((l) => l.textContent);
 const cells = () => [...document.querySelectorAll<HTMLElement>('.deal-cell')].map((c) => c.textContent);
 const result = () => document.querySelector<HTMLElement>('.photo-result')!;
 
@@ -43,7 +45,7 @@ describe('Kauf-Check: Einschätzung limitierter Packungen', () => {
     setLimitedUnlocked(true);
     open(PACK);
     expect(result().querySelector('.photo-verdict')).toBeTruthy();
-    const note = result().querySelector<HTMLElement>('.market')!;
+    const note = card()!.querySelector<HTMLElement>('.market')!;
     expect(note.querySelector('.market-chip')!.textContent).toBe('Nur über bestimmte Läden');
     expect(note.textContent).toContain('Nur über B4-Stores verkauft.');
     expect(note.textContent).toContain('Zweitmarkt: Angebote ab 98 $');
@@ -53,22 +55,51 @@ describe('Kauf-Check: Einschätzung limitierter Packungen', () => {
   it('Bereich nicht eingeschaltet: keine Einschätzung, die Bewertung bleibt', () => {
     open(PACK);
     expect(result().querySelector('.photo-verdict')).toBeTruthy();
-    expect(result().querySelector('.market')).toBeNull();
-    expect(result().textContent).not.toContain('belegte Einschätzung');
+    expect(card()).toBeNull();
+    expect(document.querySelector('.market')).toBeNull();
+    expect(document.body.textContent).not.toContain('Weiterverkauf');
   });
 
-  it('limitiert, aber ohne belegte Daten: ein Satz dazu statt einer geschätzten Angabe', () => {
+  it('limitiert, aber ohne belegte Daten: Sammlerstück ohne geschätzten Preis', () => {
     setLimitedUnlocked(true);
     open(BARE);
-    expect(result().querySelector('.market')).toBeNull();
-    expect(result().textContent).toContain('Limitiert – dazu gibt es noch keine belegte Einschätzung zu Zugang und Zweitmarkt.');
+    expect(document.querySelector('.market')).toBeNull();
+    expect(card()!.querySelector('.resale-call')!.textContent).toBe('Sammlerstück – Preis nicht belegt');
+    expect(points()).toEqual(['Limitierte Auflage – wie leicht sie zu bekommen ist, ist nicht belegt.', 'Kein belegter Zweitmarkt-Preis – was er beim Verkauf bringt, ist offen.']);
+  });
+});
+
+describe('Kauf-Check: Weiterverkauf als zweite Sicht', () => {
+  const metaFeed = { updatedAt: '2026-12-05', decksTotal: 100, combos: [], counts: { 'GloryValkyrie||K': 30, 'DranSword|3-60|F': 2 } } as unknown as MetaFeed;
+  const withMeta: AppCtx = { ...ctx, meta: metaFeed };
+
+  it('gefragt, knapp und belegt teurer: „Gut zum Weiterverkaufen“ – auch ohne eingetippten Preis', () => {
+    setLimitedUnlocked(true);
+    open(PACK, {}, withMeta);
+    const call = card()!.querySelector('.resale-call')!;
+    expect(call.textContent).toBe('Gut zum Weiterverkaufen');
+    expect(call.classList.contains('is-good')).toBe(true);
+    // Der Name folgt der Namens-Einstellung der App (Takara Tomy oder Hasbro)
+    expect(points()[0]).toMatch(/^Sehr gefragt: Glory Valk\w+ steckt in 30 von 100 Siegerdecks\.$/);
+    expect(points().slice(1)).toEqual(['Nur über bestimmte Läden oder Events zu bekommen.', 'Zweitmarkt etwa 5,8× über dem Ladenpreis in Japan.']);
   });
 
-  it('normale Packung: weder Einschätzung noch Hinweis', () => {
+  it('schon in der Sammlung: die Deck-Bewertung sagt „Hast du schon“, der Weiterverkauf bleibt sichtbar', () => {
     setLimitedUnlocked(true);
-    open('BX-01');
-    expect(result().querySelector('.market')).toBeNull();
-    expect(result().textContent).not.toContain('belegte Einschätzung');
+    render(
+      <AppContext.Provider value={withMeta}>
+        <PhotoCheck db={db} state={{ ...EMPTY_STATE, owned: { [PACK]: 1 } }} update={() => {}} meta={metaFeed} initialCode={PACK} onClose={() => {}} />
+      </AppContext.Provider>,
+    );
+    expect(result().querySelector('.photo-verdict')!.textContent).toContain('Hast du schon');
+    expect(card()!.querySelector('.resale-call')!.textContent).toBe('Gut zum Weiterverkaufen');
+  });
+
+  it('normale Packung ohne Nachfrage: kaum interessant', () => {
+    setLimitedUnlocked(true);
+    open('BX-01', {}, withMeta);
+    expect(card()!.querySelector('.resale-call')!.textContent).toBe('Zum Weiterverkaufen kaum interessant');
+    expect(points()).toEqual(['Im Turnier kaum gespielt – Nachfrage kommt höchstens von Sammlern.', 'Normale Packung aus dem regulären Sortiment.', 'Kein belegter Zweitmarkt-Preis – was er beim Verkauf bringt, ist offen.']);
   });
 });
 
@@ -116,6 +147,7 @@ describe('Kauf-Check: Kaufen gegen Verkaufen', () => {
     open(PACK, { [PACK]: { amount: 10, cur: 'EUR' } });
     expect(deal()).toBeNull();
     expect(document.body.textContent).not.toContain('Zweitmarkt');
+    expect(card()).toBeNull();
     cleanup();
     setLimitedUnlocked(true);
     open(BARE, { [BARE]: { amount: 10, cur: 'EUR' } });

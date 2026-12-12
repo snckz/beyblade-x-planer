@@ -18,11 +18,12 @@ import { BeyImage } from './BeyImage';
 import { ProductList } from './ProductList';
 import { MarketNote } from './MarketNote';
 import { ResaleDeal } from './ResaleDeal';
+import { ResaleOutlook } from './ResaleOutlook';
 import { Camera, ChevronLeft, Heart, ScanBarcode } from 'lucide-preact';
 import { useBarcodeCamera } from '../lib/barcodeCamera';
 import { isStoreCode } from '../lib/barcode';
 import { marketFor, resaleDeal } from '../lib/market';
-import { RARITY_LABEL, rarityOf } from '../lib/rarity';
+import { resaleOutlook } from '../lib/resaleOutlook';
 import { useLimitedUnlocked } from '../lib/limitedUnlock';
 import { attachEdgeBack, slideBack } from '../lib/edgeBack';
 
@@ -522,11 +523,10 @@ interface ResultProps {
 }
 
 function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, onNext, onReassign }: ResultProps) {
-  const { rates, market } = useApp();
-  // Einschätzung limitierter Packungen (Zugang, Zweitmarkt): nur, wenn der versteckte Bereich eingeschaltet ist
+  const { rates, market, meta } = useApp();
+  // Weiterverkauf (Nachfrage, Zugang, Zweitmarkt): nur, wenn der versteckte Bereich eingeschaltet ist
   const unlocked = useLimitedUnlocked();
   const marketItem = unlocked ? marketFor(market, product.code) : undefined;
-  const rarity = rarityOf(product);
   // Kaufen gegen Verkaufen: nur mit eingetipptem Ladenpreis und belegtem Zweitmarkt-Preis
   const resale = marketItem?.resale;
   const deal = resaleDeal(state.shopPrices[product.code], resale, rates);
@@ -536,6 +536,8 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
   // Random Booster: jede mögliche Variante einzeln (Mittelwert). Set: alle Kreisel zusammen als ein Kauf.
   const ratings = useMemo(() => (isRandom ? group.map((p) => rate(p, price)) : [rate(group.length ? group : [product], price)]), [isRandom, group, product, price, rate]);
   const main = ratings[0]!;
+  // Zweite Sicht neben der Deck-Bewertung: lohnt sich die Packung zum Weiterverkaufen?
+  const outlook = useMemo(() => (unlocked ? resaleOutlook(db, meta, group.length ? group : [product], marketItem, price, rates) : null), [unlocked, db, meta, group, product, marketItem, price, rates]);
   const avgGain = ratings.reduce((s, r) => s + r.gain, 0) / ratings.length;
   const best = ratings.reduce((a, b) => (b.gain > a.gain ? b : a), main);
   // Random Booster: Meta-Anteil im Schnitt über alle möglichen Inhalte
@@ -601,12 +603,9 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
             {tr('Dein bestes Deck danach:')} {main.deck.map((c) => nb(`${db.blades.find((b) => b.id === c.combo.bladeId)?.name ?? c.combo.bladeId} ${c.combo.ratchetId ?? ''}${c.combo.bitId}`)).join(' · ')}
           </p>
         )}
-        {marketItem ? (
-          <MarketNote item={marketItem} product={product} rates={rates} />
-        ) : (
-          unlocked && (rarity === 'limited' || rarity === 'ultra') && <p class="fineprint">{tr('{0} – dazu gibt es noch keine belegte Einschätzung zu Zugang und Zweitmarkt.', RARITY_LABEL[rarity])}</p>
-        )}
       </div>
+
+      {outlook && <ResaleOutlook outlook={outlook}>{marketItem && <MarketNote item={marketItem} product={product} rates={rates} />}</ResaleOutlook>}
 
       {!own && (
         <div class="card stack-sm">

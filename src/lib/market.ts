@@ -17,9 +17,9 @@ export const ACCESS_LABEL: Record<MarketAccess, string> = {
 /** Ab so vielen Tagen gilt ein Zweitmarkt-Preis als möglicherweise veraltet */
 export const RESALE_STALE_DAYS = 120;
 /** Zweitmarkt ab diesem Vielfachen des Ladenpreises: „deutlich teurer“ */
-const FACTOR_HIGH = 1.5;
+export const FACTOR_HIGH = 1.5;
 /** … und ab diesem: „etwas teurer“ */
-const FACTOR_SOME = 1.1;
+export const FACTOR_SOME = 1.1;
 
 export const marketFor = (feed: MarketFeed | null | undefined, code: string): MarketItem | undefined => feed?.items.find((i) => i.code === code);
 

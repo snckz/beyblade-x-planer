@@ -98,7 +98,7 @@ const products = [
   P('BX-00-SP', 'Starter Storm Pegasis 3-70RA', 'starter', false, { ...bey('StormPegasus', '3-70', 'RA'), includesLauncher: true, rarity: 'limited', note: 'Limitierte BX-00-Version.' }),
   P('UX-00-GVMC', 'Starter Glory Valkyrie LF Metal Coat: Blue', 'starter', true, { ...bey('GloryValkyrie', undefined, 'LF'), includesLauncher: true, rarity: 'limited', note: 'Event-Limited, erschienen am 29.08.2026 für Xtreme-Gear-Sports-Events.' }),
   P('CX-00-BBMC', 'Starter Bahamut Blitz BK1-50I Metal Coat: Black', 'starter', true, { ...bey('BahamutBlitz', '1-50', 'I'), includesLauncher: true, rarity: 'limited', note: 'B4 Limited mit Roblox-Item: Verkauf beim GP Final 2026 in Bangkok, in Japan ab 26.12.2026 in B4-Stores.' }),
-  P('BX-00-CDMC', 'Starter Cobalt Dragoon 2-60C Metal Coat: Black', 'starter', true, { ...bey('CobaltDragoon', '2-60', 'C'), includesLauncher: true, rarity: 'limited', note: 'B4 Limited in Schwarz. Linksdreher – Launcher für Linksdrehung beiliegend.' }),
+  P('BX-00-CDMC', 'Starter Cobalt Dragoon 2-60C Metal Coat: Black', 'starter', true, { ...bey('CobaltDragoon', '2-60', 'C'), includesLauncher: true, rarity: 'limited', priceJpy: 2420, note: 'Event-Limited (B4-Limited-Zeichen auf der Packung), erschienen am 31.08.2024. Linksdreher – Launcher für Linksdrehung beiliegend.' }),
 ];
 
 // Lesbare Produktnamen: „Starter DranSword 3-60F“ → „Starter Dran Sword 3-60F“.

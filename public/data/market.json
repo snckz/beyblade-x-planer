@@ -20,6 +20,15 @@
       "sources": [{ "name": "beyxbuild (GP Final 2026 in Bangkok)", "url": "https://beyxbuild.com/news/bangkok-gp-final-2026-malaysia-taiwan-thailand-players" }]
     },
     {
+      "code": "BX-00-CDMC",
+      "access": "medium",
+      "note": "Kein regulärer Handel: nur bei offiziellen Events verkauft, in Japan erstmals am 31.08.2024.",
+      "noteEn": "Not in regular retail: sold only at official events, first in Japan on 31 Aug 2024.",
+      "asOf": "2026-12-12",
+      "resale": { "low": 67.49, "cur": "USD", "basis": "asking", "count": 11, "asOf": "2026-12-12", "url": "https://www.ebay.com/p/18071080940" },
+      "sources": [{ "name": "親子ベイブレーダーブログ (Rare-Bey-Liste)", "url": "https://yukiblog32.com/beyblade-x-rare-bey-list/" }]
+    },
+    {
       "code": "CX-00-01",
       "access": "hard",
       "note": "Nicht im Verkauf: nur als Preis in der Beyblade-X-App (Verlosung über Tausch-Tickets).",
