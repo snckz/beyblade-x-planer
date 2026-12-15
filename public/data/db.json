@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-15",
   "blades": [
     {
       "id": "DranSword",
@@ -79,6 +79,7 @@
       "type": "balance",
       "spin": "right",
       "verified": true,
+      "note": "Klinge mit eigenen Angriffs- und Verteidigungskanten, die je nach Treffer zuschlägt oder abblockt.",
       "weightG": 31.4,
       "hasbroName": "Claw Leon",
       "hasbroNameAuto": true
@@ -90,6 +91,7 @@
       "type": "stamina",
       "spin": "right",
       "verified": true,
+      "note": "Nach unten geneigte Klingen treffen den Gegner von oben und bremsen ihn für Spin-Finishes aus.",
       "weightG": 34.7
     },
     {
@@ -121,6 +123,7 @@
       "type": "balance",
       "spin": "right",
       "verified": true,
+      "note": "Zweistufige Klinge mit unterschiedlichem oberen und unteren Teil, um Gegner jeder Höhe zu treffen.",
       "weightG": 33.2,
       "hasbroName": "Chain Incendio",
       "hasbroNameAuto": true
@@ -228,6 +231,7 @@
       "type": "attack",
       "spin": "right",
       "verified": true,
+      "note": "Schwere Klinge mit viel Metall am Außenrand, ganz auf Angriffskraft ausgelegt.",
       "weightG": 38.2
     },
     {
