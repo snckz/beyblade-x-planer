@@ -8,7 +8,7 @@ import { wishReleases } from '../lib/reminders';
 import { downloadIcs } from '../lib/ics';
 import type { UserState } from '../lib/storage';
 import { importState } from '../lib/storage';
-import { backupStatus, loadBackupMark, markBackedUp, saveBackupFile, shouldRemind } from '../lib/backup';
+import { backupStatus, markBackedUp, saveBackupFile, shouldRemind, useBackupMark } from '../lib/backup';
 import { BackupHint, BackupState } from './BackupNotice';
 import { ownedParts, purchaseCodes } from '../lib/data';
 import { Empty, Section, TypeChip } from './ui';
@@ -43,7 +43,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
   // Zuletzt als Datei gesicherter Stand – daraus ergibt sich, ob und wie viel seitdem ungesichert ist
-  const [backupMark, setBackupMark] = useState(loadBackupMark);
+  const backupMark = useBackupMark();
   const backup = useMemo(() => backupStatus(state, backupMark), [state, backupMark]);
   const [transfer, setTransfer] = useState(false);
   const [shop, setShop] = useState(false);
@@ -138,7 +138,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
     const saved = state;
     const result = await saveBackupFile(saved);
     if (result === 'cancelled') return setMsg(tr('Sicherung abgebrochen – es wurde nichts gespeichert.'));
-    setBackupMark(markBackedUp(saved));
+    markBackedUp(saved);
     setMsg(tr('Sicherung erstellt. Heb die Datei gut auf.'));
   };
 
@@ -458,7 +458,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
           onConfirm={() => {
             update(() => pendingImport);
             // Der eingespielte Stand liegt als Datei vor – er gilt damit als gesichert
-            setBackupMark(markBackedUp(pendingImport));
+            markBackedUp(pendingImport);
             setMsg(tr('Import erfolgreich.'));
           }}
           onClose={() => setPendingImport(null)}

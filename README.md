@@ -108,6 +108,7 @@ Sammlung, Kombos, Deck und Kämpfe liegen nur im Speicher des Browsers (`bxplane
 
 - `src/lib/backup.ts` merkt sich den zuletzt als Datei gesicherten Stand (`bxplaner:backup`, eigener Schlüssel, steht nicht in der Sicherungsdatei) und zählt, was sich seitdem geändert hat (`countChanges`).
 - In der Sammlung erinnert `BackupHint`, wenn noch nie gesichert wurde, ab drei ungesicherten Änderungen oder wenn die Sicherung eine Woche alt ist (`shouldRemind`). Im Bereich „Sichern“ steht der Stand immer (`BackupState`).
+- Die App fragt auch von selbst: `BackupPrompt` (in `src/components/BackupNotice.tsx`, eingehängt in `App.tsx`) öffnet beim Start und beim Zurückkommen in die App das Fenster „Daten sichern?“, sobald `shouldAsk` zutrifft – ab drei ungesicherten Änderungen oder wenn die Sicherung eine Woche alt ist und es Änderungen gibt. Höchstens einmal in 24 Stunden (`bxplaner:backup-ask`), nie über einem offenen Fenster. „Jetzt sichern“ schreibt die Datei wie der Knopf in der Sammlung; „Später“, Schließen und Wischen ändern nichts. Den gesicherten Stand teilen sich beide Stellen über `useBackupMark`.
 - „Jetzt sichern“ und „Exportieren“ schreiben dieselbe Datei (`saveBackupFile`): Wo das Teilen-Menü Dateien annimmt (iPhone), geht sie dorthin und die App erfährt, ob gesichert oder abgebrochen wurde; sonst als Download bzw. über die Android-App.
 - Von selbst kann eine Web-App keine Datei ablegen – ganz automatisch ginge es nur mit einem Abgleich über einen Server. Den gibt es bewusst nicht.
 - Eine eingespielte Datei gilt als gesichert.

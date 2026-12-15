@@ -18,6 +18,7 @@ import { DetailSheet } from './components/DetailSheet';
 import { IosHint } from './components/IosHint';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UndoToast } from './components/UndoToast';
+import { BackupPrompt } from './components/BackupNotice';
 import { tapCounter } from './lib/limited';
 import { setLimitedUnlocked, UNLOCK_GAP_MS, UNLOCK_TAPS } from './lib/limitedUnlock';
 import { lazy, memo, Suspense } from 'preact/compat';
@@ -451,6 +452,7 @@ export function App() {
           {TABS.map((t) => navLink(t, true))}
         </nav>
         <UndoToast />
+        {db && !error && <BackupPrompt state={state} />}
         {incoming && <ImportConfirm incoming={incoming} onConfirm={() => setState((s) => mergeState(s, incoming))} onClose={() => setIncoming(null)} />}
         {importFailed && (
           <ConfirmSheet title={tr('Übernehmen ging nicht')} confirmLabel="OK" cancelLabel={null} icon={TriangleAlert} onConfirm={() => {}} onClose={() => setImportFailed(null)}>

@@ -6,11 +6,17 @@
  * Dateien nicht von selbst ablegen; deshalb merkt sie sich den zuletzt gesicherten Stand und erinnert, wenn er veraltet.
  *
  * Der Merker liegt bewusst neben dem eigentlichen Stand (eigener Schlüssel) und steht nicht in der Sicherungsdatei.
+ *
+ * Zwei Stufen der Erinnerung: der Hinweis oben in der Sammlung (shouldRemind) und die Nachfrage beim Öffnen der App
+ * (shouldAsk) – die fragt von selbst, aber höchstens einmal am Tag.
  */
+import { useEffect, useState } from 'preact/hooks';
 import { EMPTY_STATE, exportState, sanitize, type UserState } from './storage';
 import { saveBlob } from './download';
 
 export const BACKUP_KEY = 'bxplaner:backup';
+/** Wann die App zuletzt von sich aus nach einer Sicherung gefragt hat (ISO) */
+export const BACKUP_ASK_KEY = 'bxplaner:backup-ask';
 
 /** Was eine Sicherung schützt. Gelesene Meldungen und Anzeige-Einstellungen zählen nicht als Änderung. */
 type Tracked = Pick<UserState, 'owned' | 'combos' | 'deck' | 'opponent' | 'wishlist' | 'barcodes' | 'matches' | 'shopPrices' | 'limited'>;
@@ -103,6 +109,44 @@ export function shouldRemind(status: BackupStatus, now = Date.now()): boolean {
   return !Number.isFinite(age) || age >= REMIND_DAYS * 86400000;
 }
 
+/** Frühestens nach so vielen Stunden fragt die App wieder von sich aus */
+export const ASK_AGAIN_HOURS = 24;
+
+/**
+ * Soll die App beim Öffnen von sich aus fragen? Strenger als der Hinweis in der Sammlung: Wer noch nie gesichert hat,
+ * wird erst gefragt, wenn sich etwas angesammelt hat – und nach einer Nachfrage ist einen Tag Ruhe, egal wie sie ausging.
+ */
+export function shouldAsk(status: BackupStatus, askedAt: number | null, now = Date.now()): boolean {
+  if (!shouldRemind(status, now)) return false;
+  if (status.kind === 'never' && status.changes < REMIND_CHANGES) return false;
+  return askedAt === null || now - askedAt >= ASK_AGAIN_HOURS * 3600000 || askedAt > now;
+}
+
+// Gilt, wenn der Speicher blockiert ist (privater Modus) – dann bis zum Schließen der App
+let memoryAsked: number | null = null;
+
+export function loadAskedAt(): number | null {
+  try {
+    const t = Date.parse(localStorage.getItem(BACKUP_ASK_KEY) ?? '');
+    return Number.isFinite(t) ? t : memoryAsked;
+  } catch {
+    return memoryAsked;
+  }
+}
+
+export function markAsked(at = new Date()): void {
+  try {
+    localStorage.setItem(BACKUP_ASK_KEY, at.toISOString());
+    memoryAsked = null;
+  } catch {
+    memoryAsked = at.getTime();
+  }
+}
+
+const markListeners = new Set<(m: BackupMark | null) => void>();
+// Nicht speicherbarer Merker (Speicher blockiert): gilt bis zum Schließen der App
+let memoryMark: BackupMark | null = null;
+
 export function loadBackupMark(): BackupMark | null {
   try {
     const raw = localStorage.getItem(BACKUP_KEY);
@@ -112,7 +156,7 @@ export function loadBackupMark(): BackupMark | null {
     // Derselbe Schutz wie beim eigentlichen Stand: kaputte Einträge fallen weg, statt den Vergleich zu stören
     return { at: r.at, snapshot: tracked(sanitize(r.snapshot)) };
   } catch {
-    return null;
+    return memoryMark;
   }
 }
 
@@ -121,10 +165,32 @@ export function markBackedUp(state: UserState, at = new Date()): BackupMark {
   const mark: BackupMark = { at: at.toISOString(), snapshot: tracked(state) };
   try {
     localStorage.setItem(BACKUP_KEY, JSON.stringify(mark));
+    memoryMark = null;
   } catch {
-    /* Speicher blockiert: gilt dann bis zum Schließen der App */
+    memoryMark = mark; // Speicher blockiert: gilt dann bis zum Schließen der App
   }
+  for (const l of markListeners) l(mark);
   return mark;
+}
+
+/**
+ * Der zuletzt gesicherte Stand – für alle Stellen derselbe (Sammlung und Nachfrage beim Öffnen). Zeichnet neu, sobald
+ * irgendwo gesichert wurde.
+ */
+export function useBackupMark(): BackupMark | null {
+  const [mark, setMark] = useState(loadBackupMark);
+  useEffect(() => {
+    markListeners.add(setMark);
+    setMark(loadBackupMark());
+    return () => void markListeners.delete(setMark);
+  }, []);
+  return mark;
+}
+
+/** Nur für Tests: Zwischenstände vergessen, als wäre die App neu gestartet */
+export function resetBackupMemoryForTests(): void {
+  memoryMark = null;
+  memoryAsked = null;
 }
 
 export const backupFileName = (at = new Date()) => `beyblade-sammlung-${at.toISOString().slice(0, 10)}.json`;

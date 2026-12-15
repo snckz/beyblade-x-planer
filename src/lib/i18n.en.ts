@@ -937,6 +937,10 @@ export const EN: Record<string, string> = {
   'Zum Weiterverkaufen nicht geeignet': 'Not suited to reselling',
   'Weiterverkauf': 'Reselling',
   'Aus Turnier-Daten und belegten Preisen abgeleitet. Gebühren und Versand sind nicht eingerechnet.': 'Derived from tournament data and documented prices. Fees and shipping are not included.',
+  'Daten sichern?': 'Back up your data?',
+  'Später': 'Later',
+  'Die App fragt höchstens einmal am Tag.': 'The app asks at most once a day.',
+  'Deine Daten liegen nur auf diesem Gerät. Als Datei bleiben sie erhalten, auch wenn die App gelöscht wird.': 'Your data is stored only on this device. As a file it survives even if the app is deleted.',
 };
 
 // Texte aus den Daten (Notizen zu Teilen und Produkten, Termine). Neue Datentexte erscheinen auf Deutsch, bis hier ein
