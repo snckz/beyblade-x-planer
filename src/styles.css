@@ -3618,3 +3618,17 @@ button.lex-row-art { cursor: zoom-in; }
 .market-line { font-size: 12.5px; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
 .market-src { color: var(--text-3); }
 .market-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Mehrere Decks (Battle): Leiste zum Umschalten über dem Deck, daneben der Stift fürs aktive Deck */
+.deck-switch { display: flex; align-items: flex-start; gap: var(--s-2); }
+.deck-switch .chip-row { flex: 1 1 0; min-width: 0; }
+.deck-switch .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.deck-chip-count { font-size: 12px; font-weight: 600; opacity: .65; font-variant-numeric: tabular-nums; }
+.deck-add { color: var(--text-2); }
+.deck-add .lucide { width: 16px; height: 16px; }
+.deck-edit-btn { flex: none; }
+.deck-edit-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.deck-edit-tools .btn { justify-content: center; min-height: 48px; padding-inline: var(--s-3); }
+.deck-edit-tools .btn .lucide { width: 18px; height: 18px; }
+.deck-edit-delete:not(:disabled) { color: var(--warn); }
+.saved-deck-hint { margin: 0 0 var(--s-3); font-size: 13.5px; }

@@ -5,6 +5,7 @@ import type { BarcodeFeed, BeyEvent, Database, EventFeed, ImageIndex, MarketFeed
 import { daysUntil, knownBarcodes, loadBarcodes, loadDatabase, loadEvents, loadIdRegister, loadImages, loadMarket, loadMeta, loadNews, loadRates } from './lib/data';
 import { migrateUserState, type IdRegister } from './lib/idRegister';
 import { loadState, saveState, STORAGE_KEY, type UserState } from './lib/storage';
+import { syncDecks } from './lib/decks';
 import { AppContext, type ImageKind } from './lib/context';
 import { preloadImages } from './lib/images';
 import { decodeState, importError, mergeState } from './lib/transfer';
@@ -274,7 +275,8 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const update = useCallback((fn: (s: UserState) => UserState) => setState((s) => fn(s)), []);
+  // Nach jeder Änderung die Deck-Liste nachziehen (aktives Deck, gelöschte Kombos) – siehe lib/decks.ts
+  const update = useCallback((fn: (s: UserState) => UserState) => setState((s) => syncDecks(fn(s))), []);
   const go = useCallback((t: Tab) => {
     rememberTab(t);
     setTab(t);
@@ -453,7 +455,7 @@ export function App() {
         </nav>
         <UndoToast />
         {db && !error && <BackupPrompt state={state} />}
-        {incoming && <ImportConfirm incoming={incoming} onConfirm={() => setState((s) => mergeState(s, incoming))} onClose={() => setIncoming(null)} />}
+        {incoming && <ImportConfirm incoming={incoming} onConfirm={() => setState((s) => syncDecks(mergeState(s, incoming)))} onClose={() => setIncoming(null)} />}
         {importFailed && (
           <ConfirmSheet title={tr('Übernehmen ging nicht')} confirmLabel="OK" cancelLabel={null} icon={TriangleAlert} onConfirm={() => {}} onClose={() => setImportFailed(null)}>
             <p>{importFailed}</p>

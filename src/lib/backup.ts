@@ -13,13 +13,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { EMPTY_STATE, exportState, sanitize, type UserState } from './storage';
 import { saveBlob } from './download';
+import { DEFAULT_DECK_ID, deckSlots, type DeckSlot } from './decks';
 
 export const BACKUP_KEY = 'bxplaner:backup';
 /** Wann die App zuletzt von sich aus nach einer Sicherung gefragt hat (ISO) */
 export const BACKUP_ASK_KEY = 'bxplaner:backup-ask';
 
 /** Was eine Sicherung schützt. Gelesene Meldungen und Anzeige-Einstellungen zählen nicht als Änderung. */
-type Tracked = Pick<UserState, 'owned' | 'combos' | 'deck' | 'opponent' | 'wishlist' | 'barcodes' | 'matches' | 'shopPrices' | 'limited'>;
+type Tracked = Pick<UserState, 'owned' | 'combos' | 'deck' | 'decks' | 'opponent' | 'wishlist' | 'barcodes' | 'matches' | 'shopPrices' | 'limited'>;
 
 export interface BackupMark {
   /** Zeitpunkt der Sicherung (ISO) */
@@ -42,6 +43,8 @@ const tracked = (s: UserState): Tracked => ({
   owned: s.owned,
   combos: s.combos,
   deck: s.deck,
+  // mit dem aktuellen Inhalt des aktiven Decks; welches gerade aktiv ist, zählt nicht als Änderung
+  decks: s.decks.length ? deckSlots(s) : [],
   opponent: s.opponent,
   wishlist: s.wishlist,
   barcodes: s.barcodes,
@@ -66,10 +69,13 @@ function listChanges<T extends { id: string }>(a: T[], b: T[]): number {
 
 /**
  * Wie viele Dinge unterscheiden sich zwischen zwei Ständen? Gezählt wird, was man selbst als „eine Änderung“ sieht:
- * je Produkt, Kombo, Kampf, Wunsch, gelerntem Barcode, Preis und Eintrag der Limitiert-Liste eine – Deck und
- * Gegner-Deck jeweils als Ganzes.
+ * je Produkt, Kombo, Kampf, Wunsch, gelerntem Barcode, Preis und Eintrag der Limitiert-Liste eine – jedes Deck und
+ * das Gegner-Deck jeweils als Ganzes.
  * Hin und zurück (hinzugefügt und wieder entfernt) ergibt 0.
  */
+/** Alle Decks eines Stands – ohne Liste ist es das eine aus `deck` */
+const allDecks = (t: Tracked): DeckSlot[] => (t.decks.length ? t.decks : [{ id: DEFAULT_DECK_ID, name: '', deck: t.deck }]);
+
 export function countChanges(a: Tracked, b: Tracked): number {
   const set = (xs: string[]) => Object.fromEntries(xs.map((x) => [x, true]));
   return (
@@ -80,7 +86,7 @@ export function countChanges(a: Tracked, b: Tracked): number {
     mapChanges(a.barcodes, b.barcodes) +
     mapChanges(a.shopPrices, b.shopPrices) +
     listChanges(a.limited, b.limited) +
-    (same(a.deck, b.deck) ? 0 : 1) +
+    listChanges(allDecks(a), allDecks(b)) +
     (same(a.opponent, b.opponent) ? 0 : 1)
   );
 }

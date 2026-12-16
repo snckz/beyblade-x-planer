@@ -11,7 +11,10 @@ import { useApp } from '../lib/context';
 import { deckFile, renderDeckImage } from '../lib/deckImage';
 import { DeckExportSheet } from './DeckExportSheet';
 import { DeckSlotSheet } from './DeckSlotSheet';
-import { Check, ChevronDown, ChevronUp, Pencil, Share } from 'lucide-preact';
+import { DeckEditSheet } from './DeckEditSheet';
+import { ConfirmSheet } from './ConfirmSheet';
+import { activeDeckId, addDeck, deckName, deckSlots, duplicateDeck, MAX_DECKS, removeDeck, renameDeck, switchDeck } from '../lib/decks';
+import { Check, ChevronDown, ChevronUp, Pencil, Plus, Share } from 'lucide-preact';
 
 interface Props {
   db: Database;
@@ -29,7 +32,7 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
   const [draft, setDraft] = useState<Part[]>(DEFAULT_DECK);
   const saveDraft = () =>
     update((s) => {
-      const list = draft.map((p, i) => s.combos.find((c) => c.bladeId === p.bladeId && (c.ratchetId ?? '') === (p.ratchetId ?? '') && c.bitId === p.bitId) ?? { id: newId(), name: tr('Deck {0}', i + 1), ...p });
+      const list = draft.map((p, i) => s.combos.find((c) => c.bladeId === p.bladeId && (c.ratchetId ?? '') === (p.ratchetId ?? '') && c.bitId === p.bitId) ?? { id: newId(), name: tr('Kreisel {0}', i + 1), ...p });
       const fresh = list.filter((c) => !s.combos.includes(c));
       return { ...s, combos: [...fresh, ...s.combos], deck: list.map((c) => c.id) };
     });
@@ -70,9 +73,74 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
       return { ...s, deck };
     });
 
+  // Mehrere Decks: umschalten, anlegen, benennen, kopieren, löschen (lib/decks.ts). Die Leiste steht über jedem Zustand.
+  const slots = deckSlots(state);
+  const activeId = activeDeckId(state);
+  const activeAt = Math.max(0, slots.findIndex((d) => d.id === activeId));
+  const active = slots[activeAt]!;
+  const activeName = deckName(active, activeAt);
+  // Wer nur das eine, unbenannte Deck hat, liest weiter „Mein Deck“
+  const single = slots.length === 1 && !active.name;
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const switcher = (
+    <div class="deck-switch" role="group" aria-label={tr('Decks')}>
+      <div class="chip-row">
+        {slots.map((d, i) => (
+          <button key={d.id} type="button" class={`chip${d.id === activeId ? ' chip-on' : ''}`} aria-pressed={d.id === activeId} onClick={() => update((s) => switchDeck(s, d.id))}>
+            {deckName(d, i)}
+            <span class="deck-chip-count" aria-label={d.deck.length === 1 ? tr('1 von 3 Kreiseln') : tr('{0} von 3 Kreiseln', d.deck.length)}>
+              {d.deck.length}/3
+            </span>
+          </button>
+        ))}
+        <button type="button" class="chip deck-add" onClick={() => update((s) => addDeck(s, newId()))} disabled={slots.length >= MAX_DECKS}>
+          <Plus aria-hidden="true" /> {tr('Neues Deck')}
+        </button>
+      </div>
+      <button type="button" class="icon-btn deck-edit-btn" onClick={() => setEditing(true)} aria-haspopup="dialog" aria-label={tr('{0}: umbenennen, kopieren oder löschen', activeName)}>
+        <Pencil aria-hidden="true" />
+      </button>
+    </div>
+  );
+  const sheets = (
+    <>
+      {editing && (
+        <DeckEditSheet
+          key={activeId}
+          name={active.name}
+          fallback={tr('Deck {0}', activeAt + 1)}
+          count={active.deck.length}
+          canDuplicate={slots.length < MAX_DECKS}
+          canDelete={slots.length > 1}
+          onRename={(name) => update((s) => renameDeck(s, activeId, name))}
+          onDuplicate={() => update((s) => duplicateDeck(s, activeId, newId()))}
+          onDelete={() => setDeleting(true)}
+          onClose={() => setEditing(false)}
+        />
+      )}
+      {deleting && (
+        <ConfirmSheet
+          title={tr('Deck löschen?')}
+          note={tr('Die Kreisel bleiben bei deinen Kombos gespeichert.')}
+          confirmLabel={tr('Löschen')}
+          onConfirm={() => update((s) => removeDeck(s, activeId))}
+          onClose={() => setDeleting(false)}
+        >
+          <p class="confirm-parts">
+            <strong>{activeName}</strong>
+          </p>
+        </ConfirmSheet>
+      )}
+    </>
+  );
+
   if (!combos.length) {
     if (building)
       return (
+        <div class="stack">
+          {switcher}
+          {sheets}
         <Section title={tr('Deck zusammenstellen')}>
           <div class="card glass stack-sm">
             <p class="muted">{tr('Wähle deine 3 Kreisel. Im Turnier darf kein Blade, Ratchet oder Bit doppelt vorkommen.')}</p>
@@ -87,9 +155,13 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
             </div>
           </div>
         </Section>
+        </div>
       );
     return (
-      <Empty title={tr('Noch kein Deck')}>
+      <div class="stack">
+        {switcher}
+        {sheets}
+      <Empty title={single ? tr('Noch kein Deck') : tr('„{0}“ ist noch leer', activeName)}>
         <p>{tr('Ein Turnier-Deck hat 3 Kreisel ohne doppelte Teile. Stell es direkt hier zusammen.')}</p>
         <div class="btn-row" style={{ justifyContent: 'center' }}>
           <button type="button" class="btn btn-primary" onClick={() => setBuilding(true)}>
@@ -100,12 +172,15 @@ export function Deck({ db, state, update, goToBuilder }: Props) {
           </button>
         </div>
       </Empty>
+      </div>
     );
   }
 
   return (
     <div class="stack">
-      <Section title={tr('Mein Deck ({0}/3)', combos.length)}>
+      {switcher}
+      {sheets}
+      <Section title={single ? tr('Mein Deck ({0}/3)', combos.length) : tr('{0} ({1}/3)', activeName, combos.length)}>
         <ol class="deck">
           {combos.map((c, i) => {
             const r = resolveCombo(db, c);

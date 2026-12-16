@@ -1,5 +1,6 @@
 // Übertragung der eigenen Daten auf ein anderes Gerät per Link/QR-Code – ohne Server.
 // Format im Link: #import=z.<base64url(deflate(json))>  (ohne CompressionStream: j.<base64url(json)>)
+import { activeDeckId, deckSlots } from './decks';
 import { tr } from './i18n';
 import type { UserState } from './storage';
 import { sanitize } from './storage';
@@ -45,7 +46,7 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
 }
 
 /** Nur übertragen, was der Nutzer selbst angelegt hat (keine gelesenen News). */
-const payload = (s: UserState) => ({ v: 1, owned: s.owned, combos: s.combos, deck: s.deck, opponent: s.opponent, wishlist: s.wishlist, barcodes: s.barcodes, matches: s.matches, limited: s.limited });
+const payload = (s: UserState) => ({ v: 1, owned: s.owned, combos: s.combos, deck: s.deck, decks: s.decks.length ? deckSlots(s) : [], deckId: s.decks.length ? activeDeckId(s) : null, opponent: s.opponent, wishlist: s.wishlist, barcodes: s.barcodes, matches: s.matches, limited: s.limited });
 
 export async function encodeState(state: UserState): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(payload(state)));
@@ -82,11 +83,15 @@ export function mergeState(local: UserState, incoming: UserState): UserState {
   const owned = { ...local.owned };
   for (const [code, n] of Object.entries(incoming.owned)) owned[code] = Math.max(owned[code] ?? 0, n);
   const combos = byId(local.combos, incoming.combos);
+  // Decks: Wer hier schon eines hat, behält seine – sonst kommen die übertragenen (samt aktivem Deck)
+  const keepDecks = local.decks.length > 0 || local.deck.length > 0;
   return {
     ...local,
     owned,
     combos,
-    deck: local.deck.length ? local.deck : incoming.deck.filter((id) => combos.some((c) => c.id === id)),
+    deck: keepDecks ? local.deck : incoming.deck.filter((id) => combos.some((c) => c.id === id)),
+    decks: keepDecks ? local.decks : incoming.decks,
+    deckId: keepDecks ? local.deckId : incoming.deckId,
     opponent: local.opponent.length ? local.opponent : incoming.opponent,
     wishlist: [...new Set([...local.wishlist, ...incoming.wishlist])],
     barcodes: { ...incoming.barcodes, ...local.barcodes },

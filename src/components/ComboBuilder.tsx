@@ -1,3 +1,4 @@
+import { activeDeckId, deckName, deckSlots, restoreInDecks } from '../lib/decks';
 import { tr, trData } from '../lib/i18n';
 import { CompareCombos } from './CompareCombos';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -240,6 +241,8 @@ export function ComboBuilder({ db, state, update, presetBladeId, presetRatchetId
 function SavedCombos({ db, state, update }: Props) {
   const { rel } = useRelease(db);
   if (!state.combos.length) return null;
+  const slots = deckSlots(state);
+  const activeAt = Math.max(0, slots.findIndex((d) => d.id === activeDeckId(state)));
   const toggleDeck = (id: string) =>
     update((s) => {
       if (s.deck.includes(id)) return { ...s, deck: s.deck.filter((d) => d !== id) };
@@ -252,18 +255,21 @@ function SavedCombos({ db, state, update }: Props) {
   const swipeRemove = (c: Combo, title: string) => {
     const at = state.combos.findIndex((x) => x.id === c.id);
     const deckAt = state.deck.indexOf(c.id);
+    // Stand der übrigen Decks vor dem Löschen – „Rückgängig“ legt die Kombo auch dort wieder hinein
+    const decksBefore = deckSlots(state);
     remove(c.id);
     showUndo(tr('Kombo „{0}“ gelöscht', title), () =>
       update((s) => {
         if (s.combos.some((x) => x.id === c.id)) return s;
         const combos = [...s.combos.slice(0, at), c, ...s.combos.slice(at)];
         const deck = deckAt >= 0 && s.deck.length < 3 && !s.deck.includes(c.id) ? [...s.deck.slice(0, deckAt), c.id, ...s.deck.slice(deckAt)] : s.deck;
-        return { ...s, combos, deck };
+        return restoreInDecks({ ...s, combos, deck }, c.id, decksBefore);
       }),
     );
   };
   return (
     <Section title={tr('Gespeichert ({0})', state.combos.length)}>
+      {slots.length > 1 && <p class="muted saved-deck-hint">{tr('„+ Deck“ legt die Kombo in das aktive Deck: {0}. Umschalten kannst du unter Battle.', deckName(slots[activeAt]!, activeAt))}</p>}
       <ul class="list saved-list">
         {state.combos.map((c) => {
           const r = resolveCombo(db, c);
