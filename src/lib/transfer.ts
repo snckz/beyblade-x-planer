@@ -48,8 +48,9 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
 /** Nur übertragen, was der Nutzer selbst angelegt hat (keine gelesenen News). */
 const payload = (s: UserState) => ({ v: 1, owned: s.owned, combos: s.combos, deck: s.deck, decks: s.decks.length ? deckSlots(s) : [], deckId: s.decks.length ? activeDeckId(s) : null, opponent: s.opponent, wishlist: s.wishlist, barcodes: s.barcodes, matches: s.matches, limited: s.limited });
 
-export async function encodeState(state: UserState): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(payload(state)));
+/** Beliebige Daten als kurzen Code für einen Link verpacken – auch für den Tausch-Vergleich (lib/compare.ts) */
+export async function encodeJson(data: unknown): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(data));
   try {
     if (typeof CompressionStream !== 'undefined') return `z.${b64url(await pipe(json, new CompressionStream('deflate-raw')))}`;
   } catch {
@@ -58,15 +59,20 @@ export async function encodeState(state: UserState): Promise<string> {
   return `j.${b64url(json)}`;
 }
 
-export async function decodeState(code: string): Promise<UserState> {
+export const encodeState = (state: UserState): Promise<string> => encodeJson(payload(state));
+
+/** Gegenstück zu encodeJson: wirft bei unbekanntem Format, zu alten Browsern und zu großen Daten */
+export async function decodeJson(code: string): Promise<unknown> {
   const [kind, data] = [code.slice(0, 2), code.slice(2)];
   let bytes: Uint8Array = fromB64url(data);
   if (kind === 'z.') {
     if (typeof DecompressionStream === 'undefined') throw new Error(tr('Dieser Browser ist zu alt für den Link – bitte iOS bzw. den Browser aktualisieren oder die Export-Datei nutzen.'));
     bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
   } else if (kind !== 'j.') throw new Error(tr('Unbekanntes Format'));
-  return sanitize(JSON.parse(new TextDecoder().decode(bytes)));
+  return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 }
+
+export const decodeState = async (code: string): Promise<UserState> => sanitize(await decodeJson(code));
 
 /** Akzeptiert den ganzen Link oder nur den Code (z. B. eingefügt). */
 export function extractCode(input: string): string | null {

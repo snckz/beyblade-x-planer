@@ -19,6 +19,8 @@ export interface AppCtx {
   openCheck: (code?: string, start?: 'live') => void;
   /** Öffnet die Kaufliste für limitierte Ware (versteckter Bereich) */
   openLimited: () => void;
+  /** Fenster „Tauschen“ öffnen (Sammlungen vergleichen) */
+  openTrade: () => void;
   /** wie oft ein Produkt in der Sammlung ist */
   ownedCount: (code: string) => number;
   /** mitgelieferte Barcodes: Barcode → Produktcode (leer, solange nicht geladen) */
@@ -33,6 +35,6 @@ export interface AppCtx {
 
 export type ImageKind = 'blade' | 'bit' | 'ratchet';
 
-export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null });
+export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null });
 
 export const useApp = () => useContext(AppContext);

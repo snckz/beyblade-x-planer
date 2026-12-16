@@ -9,6 +9,7 @@ import { syncDecks } from './lib/decks';
 import { AppContext, type ImageKind } from './lib/context';
 import { preloadImages } from './lib/images';
 import { decodeState, importError, mergeState } from './lib/transfer';
+import { COMPARE_HASH } from './lib/compare';
 import { ImportConfirm } from './components/ImportConfirm';
 import { ConfirmSheet } from './components/ConfirmSheet';
 import { TriangleAlert } from 'lucide-preact';
@@ -51,6 +52,7 @@ const loaders = {
   Collection: retry(() => import('./components/Collection').then((m) => ({ default: m.Collection })).then(mark('collection'))),
   PhotoCheck: retry(() => import('./components/PhotoCheck').then((m) => ({ default: m.PhotoCheck }))),
   LimitedList: retry(() => import('./components/LimitedList')),
+  TradeCompare: retry(() => import('./components/TradeCompare')),
 };
 const Lexikon = lazy(loaders.Lexikon);
 const Battle = lazy(loaders.Battle);
@@ -58,6 +60,7 @@ const Events = lazy(loaders.Events);
 const Collection = lazy(loaders.Collection);
 const PhotoCheck = lazy(loaders.PhotoCheck);
 const LimitedList = lazy(loaders.LimitedList);
+const TradeCompare = lazy(loaders.TradeCompare);
 const preloadAll = () => Promise.all(Object.values(loaders).map((l) => l().catch(() => undefined)));
 // Seiten, denen es gleich ist, ob sie gerade die sichtbare sind: Rastet eine davon nach dem Wischen ein oder wird sie
 // in der Leiste angetippt, zeichnet nur ihr Rahmen neu (MainPage), nicht die ganze Seite.
@@ -284,6 +287,10 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
+  // Tauschen: Sammlungen vergleichen (lib/compare.ts) – aus der Sammlung geöffnet oder über einen Tausch-Link
+  const [trade, setTrade] = useState<{ code?: string } | null>(null);
+  const openTrade = useCallback(() => setTrade({}), []);
+  const closeTrade = useCallback(() => setTrade(null), []);
   // Daten von einem anderen Gerät: Rückfrage bzw. Fehlermeldung im eigenen Fenster
   const [incoming, setIncoming] = useState<UserState | null>(null);
   const [importFailed, setImportFailed] = useState<string | null>(null);
@@ -291,6 +298,13 @@ export function App() {
   useEffect(() => {
     const check = () => {
       const h = window.location.hash;
+      // Tausch-Link (#compare=…): nur vergleichen, nichts übernehmen
+      if (h.startsWith(COMPARE_HASH)) {
+        history.replaceState(null, '', `${location.pathname}${location.search}#collection`);
+        setTab('collection');
+        setTrade({ code: h.slice(COMPARE_HASH.length) });
+        return;
+      }
       if (!h.startsWith('#import=')) return;
       const code = h.slice('#import='.length);
       history.replaceState(null, '', `${location.pathname}${location.search}#collection`);
@@ -361,8 +375,8 @@ export function App() {
   // Mitgelieferte Barcodes, auf die Produkte der Datenbank aufgelöst (der Kauf-Check erkennt Packungen damit sofort)
   const barcodes = useMemo(() => (db ? knownBarcodes(barcodeFeed, db.products) : {}), [barcodeFeed, db]);
   const ctx = useMemo(
-    () => ({ images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market }),
-    [images, rates, openBlade, openImage, openCheck, openLimited, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market],
+    () => ({ images, rates, openBlade, openImage, openCheck, openLimited, openTrade, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market }),
+    [images, rates, openBlade, openImage, openCheck, openLimited, openTrade, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market],
   );
 
   const unread = news.items.filter((n) => !state.seenNews.includes(n.id)).length;
@@ -468,6 +482,13 @@ export function App() {
           <ErrorBoundary>
             <Suspense fallback={null}>
               <LimitedList db={db} state={state} update={update} onClose={closeLimited} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+        {db && trade && (
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <TradeCompare db={db} state={state} meta={meta} {...(trade.code ? { initialCode: trade.code } : {})} onClose={closeTrade} />
             </Suspense>
           </ErrorBoundary>
         )}

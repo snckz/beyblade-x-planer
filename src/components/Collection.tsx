@@ -16,6 +16,8 @@ import { LanguageSetting } from './LanguagePrompt';
 import { useApp } from '../lib/context';
 import { Transfer } from './Transfer';
 import { Advisor } from './Advisor';
+import { CollectionValue } from './CollectionValue';
+import { MetaGaps } from './MetaGaps';
 import { ShopMode } from './ShopMode';
 import { PhotoCheck } from './PhotoCheck';
 import { AddProducts } from './AddProducts';
@@ -23,7 +25,7 @@ import { isAndroidBrowser } from '../lib/download';
 import { Showcase } from './Showcase';
 import { nb } from '../lib/analysis';
 import { convert, groupKey, priceHint, sumPrices, yen } from '../lib/price';
-import { CalendarPlus, ChevronRight, FileDown, Gem, ShoppingCart } from 'lucide-preact';
+import { ArrowLeftRight, CalendarPlus, ChevronRight, FileDown, Gem, ShoppingCart } from 'lucide-preact';
 import { ConfirmSheet } from './ConfirmSheet';
 import { SwipeRow } from './SwipeRow';
 import { showUndo } from '../lib/undo';
@@ -65,7 +67,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
     }
     return [...perBuy.values()].reduce((a, b) => a + b, 0);
   })();
-  const { rates, openCheck, openLimited } = useApp();
+  const { rates, openCheck, openLimited, openTrade } = useApp();
   // Versteckter Bereich: erscheint erst nach fünfmal Tippen auf das Logo (lib/limitedUnlock.ts)
   const limitedOn = useLimitedUnlocked();
   const limitedOpen = openCount(state.limited);
@@ -185,6 +187,7 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
           </span>
         </div>
       )}
+      <CollectionValue db={db} state={state} />
       {/* Ein Einstieg für alles rund um eine Packung: scannen, fotografieren oder eintippen → Bewertung → in die Sammlung */}
       <button type="button" class="card glass scan-cta check-cta" onClick={() => setPhoto(true)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -383,7 +386,16 @@ export function Collection({ db, state, update, events = [], meta }: Props) {
         </button>
       )}
 
+      <MetaGaps db={db} state={state} meta={meta} />
       <Advisor db={db} state={state} update={update} meta={meta} />
+      <button type="button" class="card limited-entry trade-entry" onClick={openTrade} aria-haspopup="dialog">
+        <ArrowLeftRight aria-hidden="true" />
+        <span>
+          <strong>{tr('Tauschen')}</strong>
+          <small>{tr('Wer hat doppelt, was dem anderen fehlt?')}</small>
+        </span>
+        <ChevronRight class="check-cta-go" aria-hidden="true" />
+      </button>
       {shop && <ShopMode db={db} state={state} update={update} meta={meta} onClose={() => setShop(false)} />}
 
       {unknownCodes.length > 0 && (

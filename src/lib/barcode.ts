@@ -36,15 +36,38 @@ export function createDetector(): Promise<Detector> {
       const supported = await Native.getSupportedFormats().catch(() => [] as string[]);
       if (supported.includes('ean_13')) return new Native({ formats: FORMATS.filter((f) => supported.includes(f)) });
     }
-    const [{ BarcodeDetector, setZXingModuleOverrides }, { default: wasmUrl }] = await Promise.all([
-      import('barcode-detector/ponyfill'),
-      import('zxing-wasm/reader/zxing_reader.wasm?url'),
-    ]);
-    setZXingModuleOverrides({ locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) });
-    return new BarcodeDetector({ formats: FORMATS as never[] }) as unknown as Detector;
+    return zxing(FORMATS);
   })().catch((err) => {
     pending = null;
     throw err;
   });
   return pending;
+}
+
+/** ZXing als WebAssembly – für Browser ohne eingebauten Leser */
+async function zxing(formats: string[]): Promise<Detector> {
+  const [{ BarcodeDetector, setZXingModuleOverrides }, { default: wasmUrl }] = await Promise.all([
+    import('barcode-detector/ponyfill'),
+    import('zxing-wasm/reader/zxing_reader.wasm?url'),
+  ]);
+  setZXingModuleOverrides({ locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) });
+  return new BarcodeDetector({ formats: formats as never[] }) as unknown as Detector;
+}
+
+let pendingQr: Promise<Detector> | null = null;
+
+/** Leser für QR-Codes (Tausch-Vergleich): eingebaut, wo vorhanden, sonst derselbe ZXing-Leser wie für Barcodes. */
+export function createQrDetector(): Promise<Detector> {
+  pendingQr ??= (async () => {
+    const Native = (globalThis as { BarcodeDetector?: { new (o: { formats: string[] }): Detector; getSupportedFormats?: () => Promise<string[]> } }).BarcodeDetector;
+    if (Native?.getSupportedFormats) {
+      const supported = await Native.getSupportedFormats().catch(() => [] as string[]);
+      if (supported.includes('qr_code')) return new Native({ formats: ['qr_code'] });
+    }
+    return zxing(['qr_code']);
+  })().catch((err) => {
+    pendingQr = null;
+    throw err;
+  });
+  return pendingQr;
 }

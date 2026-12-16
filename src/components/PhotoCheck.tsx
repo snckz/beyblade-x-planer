@@ -607,44 +607,43 @@ function Result({ db, state, update, product, rate, cur, setCur, msg, setMsg, on
 
       {outlook && <ResaleOutlook outlook={outlook}>{marketItem && <MarketNote item={marketItem} product={product} rates={rates} />}</ResaleOutlook>}
 
-      {!own && (
-        <div class="card stack-sm">
-          <div class="shop-price">
-            <PriceInput value={price} cur={cur} label={tr('Preis im Laden in {0}', cur === 'THB' ? 'Baht' : 'Euro')} onCommit={setPrice} />
-            <div class="segmented seg-2 cur-switch" role="group" aria-label={tr('Währung')}>
-              <button type="button" class={cur === 'THB' ? 'on' : ''} aria-pressed={cur === 'THB'} onClick={() => setCur('THB')}>
-                ฿
-              </button>
-              <button type="button" class={cur === 'EUR' ? 'on' : ''} aria-pressed={cur === 'EUR'} onClick={() => setCur('EUR')}>
-                €
-              </button>
-            </div>
+      {/* Auch bei Packungen, die man schon hat: Der bezahlte Preis zählt für „Kosten und Wert“ in der Sammlung */}
+      <div class="card stack-sm">
+        <div class="shop-price">
+          <PriceInput value={price} cur={cur} label={own ? tr('Bezahlter Preis in {0}', cur === 'THB' ? 'Baht' : 'Euro') : tr('Preis im Laden in {0}', cur === 'THB' ? 'Baht' : 'Euro')} {...(own ? { placeholder: tr('Bezahlt') } : {})} onCommit={setPrice} />
+          <div class="segmented seg-2 cur-switch" role="group" aria-label={tr('Währung')}>
+            <button type="button" class={cur === 'THB' ? 'on' : ''} aria-pressed={cur === 'THB'} onClick={() => setCur('THB')}>
+              ฿
+            </button>
+            <button type="button" class={cur === 'EUR' ? 'on' : ''} aria-pressed={cur === 'EUR'} onClick={() => setCur('EUR')}>
+              €
+            </button>
           </div>
-          <p class="muted">
-            {tr('Vergleichspreis:')}{' '}
-            {ref
-              ? `${ref.label} ≈ ${fmt(cur === 'THB' ? ref.thb : ref.eur)} ${sym}`
-              : product.priceJpy
-                ? `Japan ${yen(product.priceJpy)}`
-                : product.priceUsd
-                  ? tr('USA ${0}', dec(product.priceUsd, 2))
-                  : tr('unbekannt')}
-            {product.kind === 'set' && tr(' (ganzes Set)')}
-            {main.price && (
-              <span class={`verdict-inline v-${main.price.verdict}`}>
-                {' '}
-                · {VERDICT_LABEL[main.price.verdict]} ({main.price.ratio < 1 ? '−' : '+'}
-                {Math.round(Math.abs(main.price.ratio - 1) * 100)} %)
-              </span>
-            )}
-          </p>
-          {deal ? (
-            <ResaleDeal deal={deal} />
-          ) : (
-            resale && <p class="fineprint">{price ? tr('Kein Vergleich mit dem Zweitmarkt möglich – die Wechselkurse fehlen.') : tr('Ladenpreis eintippen – dann siehst du Kaufen und Verkaufen im Vergleich.')}</p>
-          )}
         </div>
-      )}
+        <p class="muted">
+          {tr('Vergleichspreis:')}{' '}
+          {ref
+            ? `${ref.label} ≈ ${fmt(cur === 'THB' ? ref.thb : ref.eur)} ${sym}`
+            : product.priceJpy
+              ? `Japan ${yen(product.priceJpy)}`
+              : product.priceUsd
+                ? tr('USA ${0}', dec(product.priceUsd, 2))
+                : tr('unbekannt')}
+          {product.kind === 'set' && tr(' (ganzes Set)')}
+          {main.price && (
+            <span class={`verdict-inline v-${main.price.verdict}`}>
+              {' '}
+              · {VERDICT_LABEL[main.price.verdict]} ({main.price.ratio < 1 ? '−' : '+'}
+              {Math.round(Math.abs(main.price.ratio - 1) * 100)} %)
+            </span>
+          )}
+        </p>
+        {deal ? (
+          <ResaleDeal deal={deal} />
+        ) : (
+          resale && <p class="fineprint">{price ? tr('Kein Vergleich mit dem Zweitmarkt möglich – die Wechselkurse fehlen.') : own ? tr('Bezahlten Preis eintippen – dann siehst du Kaufen und Verkaufen im Vergleich.') : tr('Ladenpreis eintippen – dann siehst du Kaufen und Verkaufen im Vergleich.')}</p>
+        )}
+      </div>
 
       {isRandom && (
         <details class="card">

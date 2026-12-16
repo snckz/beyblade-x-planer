@@ -7,13 +7,15 @@ interface Props {
   value: ShopPrice | null;
   cur: ShopPrice['cur'];
   label: string;
+  /** Text im leeren Feld (Standard: „Ladenpreis“) */
+  placeholder?: string;
   onCommit: (v: ShopPrice | null) => void;
 }
 
 const show = (v: ShopPrice | null, cur: ShopPrice['cur']) => (v && v.cur === cur ? v.amount.toLocaleString(NUM_LOCALE, { maximumFractionDigits: 2, useGrouping: false }) : '');
 
 /** Ladenpreis-Eingabe: tippt frei (auch „1,290“ oder „1.290“), übernimmt beim Verlassen oder Enter. */
-export function PriceInput({ value, cur, label, onCommit }: Props) {
+export function PriceInput({ value, cur, label, placeholder, onCommit }: Props) {
   const [draft, setDraft] = useState(() => show(value, cur));
   const [bad, setBad] = useState(false);
   useEffect(() => {
@@ -40,7 +42,7 @@ export function PriceInput({ value, cur, label, onCommit }: Props) {
         <input
           type="text"
           inputMode="decimal"
-          placeholder={tr('Ladenpreis')}
+          placeholder={placeholder ?? tr('Ladenpreis')}
           value={draft}
           onInput={(e) => setDraft(e.currentTarget.value)}
           onBlur={commit}

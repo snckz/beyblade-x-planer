@@ -3632,3 +3632,43 @@ button.lex-row-art { cursor: zoom-in; }
 .deck-edit-tools .btn .lucide { width: 18px; height: 18px; }
 .deck-edit-delete:not(:disabled) { color: var(--warn); }
 .saved-deck-hint { margin: 0 0 var(--s-3); font-size: 13.5px; }
+
+/* Sammlung: Kosten und Wert – je Zeile Bezeichnung, Betrag und wofür die Zahl gilt */
+.value-card { display: grid; gap: var(--s-3); }
+.value-rows { margin: 0; display: grid; gap: var(--s-3); }
+.value-rows > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: 2px; align-items: baseline; }
+.value-rows > div + div { padding-top: var(--s-3); border-top: var(--stroke-1); }
+.value-rows dt { font-size: 14.5px; font-weight: 700; color: var(--text); }
+.value-rows dd { margin: 0; font: 800 20px/1.15 var(--font); letter-spacing: -.02em; color: #fff; font-variant-numeric: tabular-nums; }
+.value-rows dd.value-note { grid-column: 1 / -1; font: 400 12.5px/1.4 var(--font); letter-spacing: 0; color: var(--text-2); }
+.value-missing summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.value-missing .muted { margin: 0 0 var(--s-2); font-size: 13px; }
+
+/* Sammlung: fehlende Turnier-Teile mit ihren Packungen, darunter der Stand der meistgespielten Kombos */
+.gap-parts { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-4); }
+.gap-parts > li { display: grid; gap: var(--s-2); }
+.gap-parts > li + li { padding-top: var(--s-4); border-top: var(--stroke-1); }
+.gap-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s-2); }
+.gap-head strong { font-size: 16px; line-height: 1.25; color: #fff; }
+.gap-head .meta-tag { margin: 0; }
+.gap-parts .muted, .gap-parts .fineprint { margin: 0; }
+.gap-title { margin: var(--s-2) 0 0; padding-top: var(--s-4); border-top: var(--stroke-1); font-size: 14.5px; font-weight: 700; color: var(--text); }
+.gap-combos { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.gap-combos li { display: grid; gap: 1px; }
+.gap-combo-name { font-size: 14.5px; font-weight: 650; color: #fff; }
+.gap-combo-name small { font-size: 12.5px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.gap-combo-state { font-size: 13px; line-height: 1.4; color: var(--warn); }
+.gap-combos .is-done .gap-combo-state { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); }
+.gap-combo-state .lucide { width: 14px; height: 14px; }
+
+/* Tauschen: Einstieg in der Sammlung und das Fenster mit dem Vergleich */
+.trade-entry > .lucide:first-child { color: var(--defense); }
+.trade .scan-cam { aspect-ratio: 1; }
+/* QR-Codes sind quadratisch: Rahmen ohne die Lese-Linie des Barcode-Scanners */
+.trade-frame { left: 16%; right: 16%; top: 16%; bottom: 16%; }
+.trade-frame::after { content: none; }
+.trade .btn-row { margin-top: 0; }
+.trade .btn .lucide { width: 18px; height: 18px; }
+.trade-list .row { align-items: center; }
+.trade-part { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); font: 700 13px/1 var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
+.trade .price-bad { margin: 0; }
