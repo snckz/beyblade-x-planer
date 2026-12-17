@@ -163,6 +163,68 @@ describe('Kauf-Check: bezahlter Preis für eine Packung, die man schon hat', () 
   });
 });
 
+describe('Scan-Link', () => {
+  const NO_CAMERA = 'Keine Kamera verfügbar oder Zugriff abgelehnt.';
+  const settle = () => new Promise<void>((r) => setTimeout(r, 30));
+  /**
+   * Wie ein frischer Seitenaufruf: Der Anker steht schon in der Adresse, ein hashchange-Ereignis gibt es dabei nicht.
+   * (`location.hash = …` würde eines auslösen, und zwar verzögert – es träfe erst nach dem Start der App ein und
+   * schlösse den Kauf-Check wieder, wie jeder Tab-Wechsel.) Vorher abwarten, was frühere Tests noch ausgelöst haben.
+   */
+  const landOn = async (hash: string) => {
+    await settle();
+    history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+  };
+  const boot = async () => {
+    localStorage.setItem('bxplaner:ios-hint', '1');
+    localStorage.setItem('bxplaner:preloaded', String(Date.now()));
+    localStorage.setItem('bxplaner:v1', JSON.stringify({ ...EMPTY_STATE, owned: { 'BX-01': 1 } }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const m = /data\/([\w.-]+\.json)$/.exec(String(url));
+        return m ? Promise.resolve(new Response(file(m[1]!), { status: 200 })) : Promise.reject(new TypeError('kein Netz im Test'));
+      }),
+    );
+    const { App } = await import('../src/App');
+    return render(<App />);
+  };
+  /** Der Kauf-Check ist offen und hat den Scan gleich versucht – im Test gibt es keine Kamera, und er sagt das. */
+  const scanning = async (view: Awaited<ReturnType<typeof boot>>) => {
+    await waitFor(() => expect(view.getByRole('dialog', { name: 'Kauf-Check' }).textContent).toContain(NO_CAMERA), { timeout: 4000 });
+  };
+
+  it('Seitenaufruf mit #scan öffnet den Kauf-Check gleich mit der Kamera', async () => {
+    await landOn('#scan');
+    const view = await boot();
+    await scanning(view);
+    expect(location.hash).toBe('#collection');
+    expect(JSON.parse(localStorage.getItem('bxplaner:v1')!).owned).toEqual({ 'BX-01': 1 });
+    // er bleibt offen – nichts schließt ihn nachträglich
+    await settle();
+    expect(view.getByRole('dialog', { name: 'Kauf-Check' }).textContent).toContain(NO_CAMERA);
+  });
+
+  it('ist die App schon offen und nur der Anker wechselt auf #scan, öffnet sich der Kauf-Check ebenfalls', async () => {
+    await landOn('#collection');
+    const view = await boot();
+    await view.findAllByRole('navigation', {}, { timeout: 4000 });
+    expect(view.queryByRole('dialog', { name: 'Kauf-Check' })).toBeNull();
+    // echter Anker-Wechsel: Dasselbe Ereignis schließt erst offene Fenster (Tab-Wechsel) und öffnet dann den Scan
+    window.location.hash = '#scan';
+    await scanning(view);
+    expect(location.hash).toBe('#collection');
+  });
+
+  it('ein anderer Anker öffnet nichts', async () => {
+    await landOn('#scanner');
+    const view = await boot();
+    await view.findAllByRole('navigation', {}, { timeout: 4000 });
+    await settle();
+    expect(view.queryByRole('dialog', { name: 'Kauf-Check' })).toBeNull();
+  });
+});
+
 describe('Tausch-Link', () => {
   it('#compare=… öffnet die App im Vergleich und übernimmt nichts', async () => {
     localStorage.setItem('bxplaner:ios-hint', '1');

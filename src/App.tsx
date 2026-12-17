@@ -193,6 +193,9 @@ const MainPage = memo(function MainPage({ id, active, db, state, update, preset,
   );
 });
 
+/** Link, der den Kauf-Check gleich mit der Kamera öffnet (…/#scan) */
+const SCAN_HASH = '#scan';
+
 function readTab(): Tab {
   const raw = window.location.hash.slice(1);
   const h = (ALIAS[raw] ?? raw) as Tab;
@@ -337,6 +340,19 @@ export function App() {
     setCheck({ ...(code ? { code } : {}), ...(start ? { start } : {}) });
   }, []);
   const closeCheck = useCallback(() => setCheck(null), []);
+  // Scan-Link (#scan), z. B. vom Home-Bildschirm-Widget: Kauf-Check gleich mit der Kamera öffnen.
+  useEffect(() => {
+    const scan = () => {
+      if (window.location.hash !== SCAN_HASH) return;
+      history.replaceState(null, '', `${location.pathname}${location.search}#collection`);
+      setTab('collection');
+      openCheck(undefined, 'live');
+    };
+    scan();
+    // Auch wenn die App schon offen ist und nur der Link (Hash) wechselt.
+    window.addEventListener('hashchange', scan);
+    return () => window.removeEventListener('hashchange', scan);
+  }, [openCheck]);
   // Versteckter Bereich „Limitierte Ware“: fünfmal schnell aufs Logo tippen schaltet ihn ein und öffnet ihn
   // (lib/limitedUnlock.ts). Danach gibt es in der Sammlung einen Eintrag dafür.
   const [limitedOpen, setLimitedOpen] = useState(false);
