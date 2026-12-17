@@ -163,6 +163,35 @@ describe('Kauf-Check: bezahlter Preis für eine Packung, die man schon hat', () 
   });
 });
 
+describe('Scan-Link', () => {
+  it('#scan öffnet den Kauf-Check gleich mit der Kamera; ein anderer Anker öffnet nichts', async () => {
+    localStorage.setItem('bxplaner:ios-hint', '1');
+    localStorage.setItem('bxplaner:preloaded', String(Date.now()));
+    localStorage.setItem('bxplaner:v1', JSON.stringify({ ...EMPTY_STATE, owned: { 'BX-01': 1 } }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const m = /data\/([\w.-]+\.json)$/.exec(String(url));
+        return m ? Promise.resolve(new Response(file(m[1]!), { status: 200 })) : Promise.reject(new TypeError('kein Netz im Test'));
+      }),
+    );
+    window.location.hash = '#scan';
+    const { App } = await import('../src/App');
+    const view = render(<App />);
+    const dialog = await view.findByRole('dialog', { name: 'Kauf-Check' }, { timeout: 4000 });
+    expect(location.hash).toBe('#collection');
+    // Im Test gibt es keine Kamera: Der Kauf-Check hat den Scan gleich versucht und sagt das
+    await waitFor(() => expect(dialog.textContent).toContain('Keine Kamera verfügbar oder Zugriff abgelehnt.'));
+    expect(JSON.parse(localStorage.getItem('bxplaner:v1')!).owned).toEqual({ 'BX-01': 1 });
+    // ein anderer Anker öffnet nichts
+    cleanup();
+    window.location.hash = '#scanner';
+    const again = render(<App />);
+    await again.findByRole('navigation', {}, { timeout: 4000 }).catch(() => null);
+    expect(again.queryByRole('dialog', { name: 'Kauf-Check' })).toBeNull();
+  });
+});
+
 describe('Tausch-Link', () => {
   it('#compare=… öffnet die App im Vergleich und übernimmt nichts', async () => {
     localStorage.setItem('bxplaner:ios-hint', '1');
