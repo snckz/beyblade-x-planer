@@ -361,7 +361,9 @@
       "verified": true,
       "integratedRatchet": true,
       "note": "Erscheint in Japan am 26.12.2026, ausfahrbare Verteidigungsschicht (Barrier-Gimmick).",
-      "weightG": null
+      "weightG": null,
+      "hasbroName": "Vanish Lucius",
+      "hasbroNameAuto": true
     },
     {
       "id": "DranBrave",
@@ -1740,6 +1742,17 @@
       "wikiTitle": "DracielShield 7-60D",
       "note": "Aus der Hasbro-Produktliste übernommen.",
       "weightG": 28
+    },
+    {
+      "id": "TreadHedgehog",
+      "name": "Tread Hedgehog",
+      "line": "CX",
+      "type": "attack",
+      "spin": "right",
+      "verified": false,
+      "imported": true,
+      "wikiTitle": "Tread Hedgehog NJ 4-55LF",
+      "note": "Aus der Hasbro-Produktliste übernommen."
     }
   ],
   "ratchets": [
@@ -6943,6 +6956,50 @@
       "verified": true,
       "imported": true,
       "source": "https://beyblade.fandom.com/wiki/Storm_Pegasus_3-70RA"
+    },
+    {
+      "code": "G4679-01",
+      "name": "Booster Vanish Lucius WW",
+      "hasbroName": "Booster Vanish Lucius WW",
+      "kind": "booster",
+      "bladeId": "VanishLucifer",
+      "bitId": "WW",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 14.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Vanish_Lucius_WW"
+    },
+    {
+      "code": "G4679-02",
+      "name": "Booster Shatter Horus 3-85MO",
+      "hasbroName": "Booster Shatter Horus 3-85MO",
+      "kind": "booster",
+      "bladeId": "HorusShatter",
+      "ratchetId": "3-85",
+      "bitId": "MO",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 14.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Shatter_Horus_3-85MO"
+    },
+    {
+      "code": "G4679-03",
+      "name": "Booster Tread Hedgehog 4-55LF",
+      "hasbroName": "Booster Tread Hedgehog 4-55LF",
+      "kind": "booster",
+      "bladeId": "TreadHedgehog",
+      "ratchetId": "4-55",
+      "bitId": "LF",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 14.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Tread_Hedgehog_NJ_4-55LF"
     }
   ]
 }
