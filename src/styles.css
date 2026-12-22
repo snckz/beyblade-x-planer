@@ -2126,9 +2126,8 @@ html { scroll-padding-bottom: calc(var(--nav-h) + var(--nav-gap) + var(--s-6)); 
 @media (max-width: 859px) {
   .app::before {
     height: calc(var(--safe-t) + var(--s-3)); opacity: 0;
+    /* ohne Unschärfe: Die Fläche deckt, der weiche Auslauf kommt allein aus dem Verlauf – nichts wird verschwommen gezeichnet */
     background: linear-gradient(180deg, rgba(5, 5, 6, .96) calc(100% - var(--s-4)), rgba(5, 5, 6, 0));
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--s-4)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - var(--s-4)), transparent);
     transition: opacity var(--dur-2) var(--ease);
   }
   .is-scrolled .app::before { opacity: 1; }
@@ -2222,7 +2221,8 @@ html, .live { background-color: var(--night); }
 }
 .tabbar::before { background: linear-gradient(180deg, rgba(9, 9, 13, 0), rgba(9, 9, 13, .9) 42%, var(--night) 64%); }
 @media (max-width: 859px) {
-  .app::before { background: linear-gradient(180deg, rgba(9, 9, 13, .96) calc(100% - var(--s-4)), rgba(9, 9, 13, 0)); }
+  /* deckend: Ohne Unschärfe darunter schiene sonst große helle Schrift blass durch */
+  .app::before { background: linear-gradient(180deg, rgb(9, 9, 13) calc(100% - var(--s-4)), rgba(9, 9, 13, 0)); }
 }
 
 /* ---- Typografie-Rollen: Titel und Überschriften kursiv-fett ---- */
@@ -3530,13 +3530,18 @@ button.lex-part-art { cursor: zoom-in; -webkit-tap-highlight-color: transparent;
 /* Fenster: dasselbe Kantenlicht am oberen Rand */
 .sheet { border: 1px solid transparent; border-bottom: 0; background: linear-gradient(180deg, var(--surface-2), var(--window) 38%) padding-box, linear-gradient(200deg, color-mix(in srgb, var(--x-red) 62%, transparent) 0%, rgba(255, 255, 255, .1) 26%, rgba(255, 255, 255, .05) 100%) border-box; }
 
-/* 3. Grund: roter Schein aus den unteren Ecken, schräger Lichtstreifen */
-.app::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(70% 38% at 104% 104%, color-mix(in srgb, var(--x-red) 30%, transparent), transparent 72%),
-    radial-gradient(60% 32% at -6% 102%, color-mix(in srgb, var(--x-red) 20%, transparent), transparent 72%),
-    linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, .032) 47%, rgba(255, 255, 255, .012) 56%, transparent 66%);
+/* 3. Grund: roter Schein aus den unteren Ecken, schräger Lichtstreifen – nur auf breiten Bildschirmen.
+   Am Handy gehört .app::before dem Schleier über der Statusleiste (siehe „Nachzug nach iPhone-Test“). Ohne diese
+   Grenze überschrieb der Schein dessen Lage, Ebene und dunkle Fläche: Übrig blieb oben ein Streifen, der den Inhalt
+   nur noch unscharf zeichnete, statt ihn hinter Uhr und Akku abzudecken. */
+@media (min-width: 860px) {
+  .app::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(70% 38% at 104% 104%, color-mix(in srgb, var(--x-red) 30%, transparent), transparent 72%),
+      radial-gradient(60% 32% at -6% 102%, color-mix(in srgb, var(--x-red) 20%, transparent), transparent 72%),
+      linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, .032) 47%, rgba(255, 255, 255, .012) 56%, transparent 66%);
+  }
 }
 
 /* 4. Leiste unten */
