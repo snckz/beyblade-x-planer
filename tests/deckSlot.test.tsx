@@ -6,7 +6,8 @@ import { useState } from 'preact/hooks';
 import { Deck } from '../src/components/Deck';
 import { ComboParts } from '../src/components/ComboStage';
 import { AppContext, type AppCtx } from '../src/lib/context';
-import { resolveCombo } from '../src/lib/analysis';
+import { analyze, resolveCombo } from '../src/lib/analysis';
+import { verdict } from '../src/lib/verdict';
 import { EMPTY_STATE, type UserState } from '../src/lib/storage';
 import type { Combo, Database } from '../src/lib/types';
 
@@ -55,6 +56,33 @@ describe('Deck: Kreisel antippen', () => {
     expect(parts[2]).toContain('Bit');
     expect(parts[2]).toContain('Hexa');
     expect(dialog()!.querySelector('.saved-badges')!.textContent).toBe('UXDefense');
+  });
+
+  it('zeigt die Info-Karte: Stärken und Schwächen und ein Satz zu Blade, Ratchet und Bit', () => {
+    const view = render(<Harness />);
+    fireEvent.click(view.getByRole('button', { name: 'Optimiert 1: umbenennen und Teile ansehen' }));
+    const card = within(dialog()!).getByRole('region', { name: 'Info' });
+    const rows = [...card.querySelectorAll('.slot-info-row')].map((r) => [r.querySelector('dt')!.textContent, r.querySelector('dd')!.textContent]);
+    expect(rows.map((r) => r[0])).toEqual(['Blade', 'Ratchet', 'Bit']);
+    expect(rows[1]![1]).toMatch(/^9 Zacken, 6,5 mm\. Sehr guter Burst-Schutz\./);
+    expect(rows[2]![1]).toContain('Sechseckige Spitze');
+    for (const [, text] of rows) expect(text!.length).toBeGreaterThan(10);
+    // Stärken/Schwächen kommen aus denselben Richtwerten wie das Fazit im Kombo-Planer
+    const a = analyze(resolveCombo(db, combos[0]!)!);
+    const { strong, weak } = verdict(a.profile);
+    const lines = [...card.querySelectorAll('.slot-verdict li')].map((li) => [li.querySelector('.fazit-tag')!.textContent!.trim(), li.querySelector('.slot-verdict-text')!.textContent]);
+    expect(lines).toEqual([...(strong.length ? [['Stärken', strong.join(', ')]] : []), ...(weak.length ? [['Schwächen', weak.join(', ')]] : [])]);
+    expect(lines.length).toBeGreaterThan(0);
+  });
+
+  it('„Abbrechen“ und „Speichern“ stehen unter dem durchlaufenden Inhalt, nicht darin', () => {
+    const view = render(<Harness />);
+    fireEvent.click(view.getByRole('button', { name: 'Optimiert 1: umbenennen und Teile ansehen' }));
+    const foot = dialog()!.querySelector('.slot-foot')!;
+    expect([...foot.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Abbrechen', 'Speichern']);
+    expect(dialog()!.querySelector('.slot-body button[type="submit"]')).toBeNull();
+    expect(dialog()!.querySelector('.slot-body .slot-info')).toBeTruthy();
+    expect(foot.closest('form')).toBe(dialog()!.querySelector('form'));
   });
 
   it('der zweite Kreisel zeigt seine eigenen Teile', () => {

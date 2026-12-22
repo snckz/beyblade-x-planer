@@ -1044,6 +1044,8 @@ export const EN: Record<string, string> = {
   'Hoch': 'High',
   'Trifft über niedrige Gegner hinweg, ist aber anfälliger.': 'Hits over low opponents, but is more vulnerable.',
   'Ratchet und Bit in einem Teil': 'Ratchet and Bit in one part',
+  // Deck-Eintrag: Info-Karte
+  'Info': 'Info',
 };
 
 // Texte aus den Daten (Notizen zu Teilen und Produkten, Termine). Neue Datentexte erscheinen auf Deutsch, bis hier ein

@@ -3557,7 +3557,10 @@ button.lex-part-art { cursor: zoom-in; -webkit-tap-highlight-color: transparent;
 @media (prefers-reduced-motion: reduce) { .deck-open { transition: none; } .deck-open:active { transform: none; } }
 
 .slot-sheet { max-width: 480px; }
-.slot-body { display: grid; gap: var(--s-4); padding: var(--s-2) var(--s-5) calc(var(--s-5) + var(--safe-b) + var(--kb, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+/* Der Inhalt läuft durch, „Abbrechen“ und „Speichern“ bleiben unten stehen – auch mit Info-Karte und offener Tastatur */
+.slot-form { display: flex; flex-direction: column; min-height: 0; }
+.slot-body { flex: 1; min-height: 0; display: grid; gap: var(--s-4); padding: var(--s-2) var(--s-5) var(--s-4); overflow-y: auto; overscroll-behavior: contain; }
+.slot-foot { flex: none; padding: var(--s-3) var(--s-5) calc(var(--s-5) + var(--safe-b) + var(--kb, 0px)); border-top: 1px solid var(--hair); background: linear-gradient(180deg, color-mix(in srgb, var(--window) 86%, transparent), var(--window)); }
 .slot-head { display: grid; justify-items: start; gap: 4px; }
 .slot-title { margin: 0; font: 800 italic 24px/1.1 var(--font); letter-spacing: -.025em; color: #fff; }
 .slot-sub { margin: 0; font-size: 14.5px; color: var(--text-2); }
@@ -3565,7 +3568,29 @@ button.lex-part-art { cursor: zoom-in; -webkit-tap-highlight-color: transparent;
 .slot-body .combo-parts { margin: 0; }
 /* Im Eintrag ist Platz: die Teile etwas größer als in der Leiste des Kombo-Planers */
 .slot-body .combo-part-art { width: 64px; height: 64px; }
-.slot-body .confirm-actions { margin-top: 0; }
+.slot-foot.confirm-actions { margin-top: 0; }
+/* Info-Karte: dieselbe Fläche wie die Karten im Steckbrief */
+.slot-info {
+  padding: var(--s-4) var(--s-4) var(--s-2); border-radius: var(--r-card); border: 1px solid var(--hair); background: var(--surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 34px -26px #000;
+}
+.slot-info > .sheet-h { margin: 0 0 var(--s-3); }
+.slot-verdict { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-2); }
+.slot-verdict li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-3); }
+.slot-verdict .fazit-tag { margin: 0; }
+.slot-verdict-text { font-size: 14px; line-height: 1.35; color: var(--text); overflow-wrap: break-word; }
+.slot-info-rows { margin: 0; }
+.slot-info-row { display: grid; grid-template-columns: 18px 58px minmax(0, 1fr); gap: var(--s-3); align-items: start; padding: 10px 0; border-top: 1px solid var(--hair); font-size: 14px; line-height: 1.4; }
+.slot-info-row .lucide { width: 18px; height: 18px; margin-top: 1px; color: var(--muted); }
+.slot-info-row dt { font-weight: 650; color: var(--text); }
+.slot-info-row dd { margin: 0; color: var(--text-2); overflow-wrap: break-word; }
+@media (max-width: 360px) {
+  .slot-body { padding-left: var(--s-4); padding-right: var(--s-4); }
+  .slot-foot { padding-left: var(--s-4); padding-right: var(--s-4); }
+  .slot-info { padding-left: var(--s-3); padding-right: var(--s-3); }
+  .slot-info-row { grid-template-columns: 16px 52px minmax(0, 1fr); gap: var(--s-2); font-size: 13.5px; }
+  .slot-verdict li { grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: start; }
+}
 
 /* ---- Limitierte Ware: versteckter Bereich (fünfmal aufs Logo tippen) ---- */
 /* Schnelles Mehrfach-Tippen aufs Logo soll nicht zoomen und keinen Text markieren */
