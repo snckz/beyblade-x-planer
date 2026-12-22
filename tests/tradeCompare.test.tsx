@@ -14,7 +14,7 @@ import type { Database, MetaFeed } from '../src/lib/types';
 
 const db = JSON.parse(readFileSync(join(process.cwd(), 'public/data/db.json'), 'utf8')) as Database;
 const meta = JSON.parse(readFileSync(join(process.cwd(), 'public/data/meta.json'), 'utf8')) as MetaFeed;
-const ctx: AppCtx = { images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta, market: null };
+const ctx: AppCtx = { images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openPart: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta, market: null };
 
 // Zwei Starter mit je eigenem Blade: UX-03 (Wizard Rod) und BX-01 (Dran Sword)
 const ROD = db.products.find((p) => p.code === 'UX-03')!;

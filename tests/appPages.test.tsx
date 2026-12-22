@@ -9,16 +9,22 @@ import type { UserState } from '../src/lib/storage';
 
 // Der Kombo-Planer ist hier ein Zähler: Er merkt, wie oft er gezeichnet wird, und löst die App-Aktionen aus.
 let builderRenders = 0;
+/** Womit die App den Kombo-Planer zuletzt gezeichnet hat (Vorgaben aus einem Steckbrief) */
+let builderProps: Record<string, unknown> = {};
 vi.mock('../src/components/ComboBuilder', async () => {
   const { useApp } = await import('../src/lib/context');
   return {
-    ComboBuilder: ({ update }: { update: (fn: (s: UserState) => UserState) => void }) => {
-      const { openImage, openBlade } = useApp();
+    ComboBuilder: (props: { update: (fn: (s: UserState) => UserState) => void }) => {
+      const { update } = props;
+      const { openImage, openBlade, openPart } = useApp();
       builderRenders++;
+      builderProps = props as unknown as Record<string, unknown>;
       return (
         <div data-testid="builder">
           <button type="button" onClick={() => openImage('DranSword')}>Foto</button>
           <button type="button" onClick={() => openBlade('DranSword')}>Steckbrief</button>
+          <button type="button" onClick={() => openPart('ratchet', '3-60')}>Ratchet-Steckbrief</button>
+          <button type="button" onClick={() => openPart('bit', 'F')}>Bit-Steckbrief</button>
           <button type="button" onClick={() => update((s) => ({ ...s, owned: { ...s.owned, 'BX-01': (s.owned['BX-01'] ?? 0) + 1 } }))}>Kaufen</button>
         </div>
       );
@@ -81,6 +87,32 @@ describe('Hauptseite unter einem Fenster', () => {
     await settled();
 
     expect(builderRenders).toBe(before);
+  });
+
+  it('Steckbrief von Ratchet und Bit: immer nur ein Fenster; „Im Kombo-Planer nutzen“ setzt nur dieses Teil', async () => {
+    const view = await start('#builder');
+    await view.findByTestId('builder');
+    await settled();
+    const title = () => document.querySelector('.sheet #sheet-title')?.textContent?.trim();
+
+    fireEvent.click(view.getByRole('button', { name: 'Ratchet-Steckbrief' }));
+    await waitFor(() => expect(title()).toBe('3-60'));
+    // ein anderer Steckbrief ersetzt den offenen, statt sich darüberzulegen
+    fireEvent.click(view.getByRole('button', { name: 'Bit-Steckbrief' }));
+    await waitFor(() => expect(title()).toBe('Flat'));
+    expect(document.querySelectorAll('.sheet')).toHaveLength(1);
+    fireEvent.click(view.getByRole('button', { name: 'Steckbrief' }));
+    await waitFor(() => expect(title()).toContain('Sword'));
+    expect(document.querySelectorAll('.sheet')).toHaveLength(1);
+
+    fireEvent.click(view.getByRole('button', { name: 'Bit-Steckbrief' }));
+    await waitFor(() => expect(title()).toBe('Flat'));
+    fireEvent.click(view.getByRole('button', { name: 'Im Kombo-Planer nutzen' }));
+    await waitFor(() => expect(document.querySelector('.sheet')).toBeNull());
+    await waitFor(() => expect(builderProps).toMatchObject({ presetBitId: 'F', presetKeep: true }));
+    expect(builderProps.presetBladeId).toBeUndefined();
+    expect(builderProps.presetRatchetId).toBeUndefined();
+    expect(typeof builderProps.presetKey).toBe('number');
   });
 
   it('eine Änderung der Sammlung zeichnet die Seite neu und wird gespeichert', async () => {

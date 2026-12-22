@@ -26,6 +26,8 @@ interface Props {
   presetBladeId?: string;
   presetRatchetId?: string;
   presetBitId?: string;
+  /** Vorgabe ergänzt die bisherige Auswahl, statt sie zu ersetzen */
+  presetKeep?: boolean;
   /** Kennung der Vorgabe: eine Vorgabe wird nur einmal übernommen, danach gilt die eigene Auswahl. */
   presetKey?: number;
   /** aktuelle Turnier-Kombos – Gegner für „Kombo verbessern“ */
@@ -36,13 +38,15 @@ interface Props {
 let draft = { bladeId: '', ratchetId: '', bitId: '' };
 let usedPreset = 0;
 
-export function ComboBuilder({ db, state, update, presetBladeId, presetRatchetId, presetBitId, presetKey = 0, meta = null }: Props) {
+export function ComboBuilder({ db, state, update, presetBladeId, presetRatchetId, presetBitId, presetKeep = false, presetKey = 0, meta = null }: Props) {
   const parts = useMemo(() => ownedParts(db, state.owned), [db, state.owned]);
   const hasCollection = parts.blades.size > 0;
   const [onlyOwned, setOnlyOwned] = useState(false);
   const [start] = useState(() => {
     if (presetKey && presetKey !== usedPreset) {
       usedPreset = presetKey;
+      // Nur ein Teil vorgegeben (Steckbrief von Ratchet oder Bit): Die übrige Auswahl bleibt stehen.
+      if (presetKeep) return { ...draft, ...(presetRatchetId ? { ratchetId: presetRatchetId } : {}), ...(presetBitId ? { bitId: presetBitId } : {}) };
       return { bladeId: presetBladeId ?? '', ratchetId: presetRatchetId ?? '', bitId: presetBitId ?? '' };
     }
     return draft;

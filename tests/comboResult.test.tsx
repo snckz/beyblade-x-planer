@@ -180,10 +180,10 @@ describe('Kombi-Vergleich', () => {
 });
 
 describe('Lexikon', () => {
-  function Probe({ children, openBlade, openImage }: { children: ComponentChildren; openBlade: (id: string) => void; openImage: (id: string, kind?: string) => void }) {
+  function Probe({ children, openBlade, openImage, openPart = () => {} }: { children: ComponentChildren; openBlade: (id: string) => void; openImage: (id: string, kind?: string) => void; openPart?: (kind: string, id: string) => void }) {
     const base = useContext(AppContext);
     const images = { source: '', blades: {}, bits: { F: { thumb: 'https://example.invalid/f.png', page: '' } } };
-    return <AppContext.Provider value={{ ...base, images, openBlade, openImage } as unknown as typeof base}>{children}</AppContext.Provider>;
+    return <AppContext.Provider value={{ ...base, images, openBlade, openImage, openPart } as unknown as typeof base}>{children}</AppContext.Provider>;
   }
   const open = (view: ReturnType<typeof render>, tab: string) => fireEvent.click(view.getByRole('tab', { name: tab }));
   const noop = (s: UserState) => s;
@@ -220,30 +220,42 @@ describe('Lexikon', () => {
     expect(names().map((n) => n.replace(/ ungeprüft.*/, ''))).toEqual(['Cobalt Dragoon']);
   });
 
-  it('Bits: Zeile klappt die Erklärung auf, das Foto öffnet nur die Großansicht', () => {
+  it('Bits: Zeile klappt die Erklärung auf, das Foto öffnet nur die Großansicht, der Name den Steckbrief', () => {
     const openImage = vi.fn();
+    const openPart = vi.fn();
     const view = render(
-      <Probe openBlade={vi.fn()} openImage={openImage}>
+      <Probe openBlade={vi.fn()} openImage={openImage} openPart={openPart}>
         <Lexikon db={db} state={{ ...EMPTY_STATE }} update={() => noop} />
       </Probe>,
     );
     open(view, 'Bits');
     const rows = [...view.container.querySelectorAll('details.lex-row')] as HTMLDetailsElement[];
-    expect(rows.map((r) => text(r.querySelector('.lex-row-title')))).toEqual(['F Flat', 'H Hexa', 'B Ball']);
+    expect(rows.map((r) => text(r.querySelector('.lex-row-title')))).toEqual(['F Flat: Steckbrief öffnen', 'H Hexa: Steckbrief öffnen', 'B Ball: Steckbrief öffnen']);
     expect(text(rows[0]!.querySelector('.lex-text'))).toContain('flache Spitze');
     const zoom = within(rows[0]!).getByRole('button', { name: 'Bit F: Bild vergrößern' });
     fireEvent.click(zoom);
     expect(openImage).toHaveBeenCalledWith('F', 'bit');
     expect(rows[0]!.open).toBe(false);
     // ohne Foto kein Vergrößern-Knopf
-    expect(within(rows[1]!).queryByRole('button')).toBeNull();
+    expect(within(rows[1]!).queryByRole('button', { name: /Bild vergrößern/ })).toBeNull();
+    // der Name führt in den Steckbrief, ohne die Zeile aufzuklappen
+    fireEvent.click(within(rows[1]!).getByRole('button', { name: 'H Hexa: Steckbrief öffnen' }));
+    expect(openPart).toHaveBeenCalledWith('bit', 'H');
+    expect(rows[1]!.open).toBe(false);
   });
 
-  it('Ratchets und Begriffe als Zeilen, Höhe mit Komma', () => {
-    const view = render(<Lexikon db={db} state={{ ...EMPTY_STATE }} update={() => noop} />);
+  it('Ratchets und Begriffe als Zeilen, Höhe mit Komma; die Bezeichnung öffnet den Steckbrief', () => {
+    const openPart = vi.fn();
+    const view = render(
+      <Probe openBlade={vi.fn()} openImage={vi.fn()} openPart={openPart}>
+        <Lexikon db={db} state={{ ...EMPTY_STATE }} update={() => noop} />
+      </Probe>,
+    );
     open(view, 'Ratchets');
-    const rows = [...view.container.querySelectorAll('.lex-row')];
-    expect(rows.map((r) => text(r.querySelector('.lex-row-title')))).toEqual(['3-60', '1-60', '9-60']);
+    const rows = [...view.container.querySelectorAll('.lex-row')] as HTMLElement[];
+    expect(rows.map((r) => text(r.querySelector('.lex-row-code')))).toEqual(['3-60', '1-60', '9-60']);
+    fireEvent.click(within(rows[1]!).getByRole('button', { name: '1-60: Steckbrief öffnen' }));
+    expect(openPart).toHaveBeenCalledWith('ratchet', '1-60');
     expect(text(rows[0]!.querySelector('.lex-row-sub'))).toContain('6,0 mm hoch');
     open(view, 'Begriffe');
     expect(view.container.querySelectorAll('details.lex-row').length).toBeGreaterThan(5);

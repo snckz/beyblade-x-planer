@@ -25,7 +25,7 @@ const market: MarketFeed = {
 
 const openCheck = vi.fn();
 const openTrade = vi.fn();
-const ctx: AppCtx = { images: { source: '', blades: {} }, rates, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck, openLimited: () => {}, openTrade, ownedCount: () => 0, barcodes: {}, register: null, meta, market };
+const ctx: AppCtx = { images: { source: '', blades: {} }, rates, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openPart: () => {}, openImage: () => {}, openCheck, openLimited: () => {}, openTrade, ownedCount: () => 0, barcodes: {}, register: null, meta, market };
 
 const collection = (state: Partial<UserState> = {}) =>
   render(

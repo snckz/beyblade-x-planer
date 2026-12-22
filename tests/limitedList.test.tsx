@@ -21,7 +21,7 @@ const packName = db.products.find((p) => p.code === PACK)!.name;
 const openCheck = vi.fn();
 const openLimited = vi.fn();
 const onClose = vi.fn();
-const ctx: AppCtx = { images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck, openLimited, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null };
+const ctx: AppCtx = { images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openPart: () => {}, openImage: () => {}, openCheck, openLimited, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null };
 
 let latest: UserState = EMPTY_STATE;
 function Window({ initial }: { initial: UserState }) {

@@ -14,7 +14,7 @@ import { NEIGHBOR_DELAY_MS, TabPager } from './TabPager';
 import { useProgressive } from '../lib/useProgressive';
 import { BitImage, RatchetImage } from './BitImage';
 import type { ComponentChildren } from 'preact';
-import { Bomb, BookOpen, ChevronDown, Cog, Cone, Disc3, Factory, Layers, LayoutGrid, Link2, LogOut, Package, RotateCcw, Route, Search, Target, Timer, Zap } from 'lucide-preact';
+import { Bomb, BookOpen, ChevronDown, ChevronRight, Cog, Cone, Disc3, Factory, Layers, LayoutGrid, Link2, LogOut, Package, RotateCcw, Route, Search, Target, Timer, Zap } from 'lucide-preact';
 
 interface Props {
   db: Database;
@@ -71,7 +71,7 @@ function Rows<T>({ items, resetKey, class: cls, row }: { items: T[]; resetKey: s
 }
 
 export function Lexikon({ db, state, update, active = true }: Props) {
-  const { openBlade, openImage, images } = useApp();
+  const { openBlade, openPart, openImage, images } = useApp();
   const [view, setView] = useState<View>('cards');
   // Beim Loslassen eines Wischs schaltet die Leiste sofort um, die Unterseite wechselt nach dem Einrasten
   const [preview, setPreview] = useState<View | null>(null);
@@ -209,7 +209,21 @@ export function Lexikon({ db, state, update, active = true }: Props) {
                     </PartArt>
                     <span class="lex-row-main">
                       <span class="lex-row-title">
-                        <span class="lex-row-code">{b.id}</span> {b.name} <UnverifiedMark show={!!b.uncertain} /> <AnnouncedMark {...rel.part('bits', b.id)} />
+                        {/* Im <summary>: Antippen des Namens öffnet den Steckbrief, ohne die Zeile auf- oder zuzuklappen */}
+                        <button
+                          type="button"
+                          class="lex-row-open"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openPart('bit', b.id);
+                          }}
+                        >
+                          <span class="lex-row-code">{b.id}</span> {b.name}
+                          <span class="sr-only">: {tr('Steckbrief öffnen')}</span>
+                          <ChevronRight aria-hidden="true" />
+                        </button>{' '}
+                        <UnverifiedMark show={!!b.uncertain} /> <AnnouncedMark {...rel.part('bits', b.id)} />
                       </span>
                       <TypeChip type={b.type} />
                     </span>
@@ -240,7 +254,12 @@ export function Lexikon({ db, state, update, active = true }: Props) {
                 </PartArt>
                 <div class="lex-row-main">
                   <span class="lex-row-title">
-                    <span class="lex-row-code">{r.id}</span> <AnnouncedMark {...rel.part('ratchets', r.id)} />
+                    <button type="button" class="lex-row-open" onClick={() => openPart('ratchet', r.id)}>
+                      <span class="lex-row-code">{r.id}</span>
+                      <span class="sr-only">: {tr('Steckbrief öffnen')}</span>
+                      <ChevronRight aria-hidden="true" />
+                    </button>{' '}
+                    <AnnouncedMark {...rel.part('ratchets', r.id)} />
                   </span>
                   <span class="lex-row-sub">{ratchetText(r)}</span>
                   <span class="height-bar" aria-hidden="true">

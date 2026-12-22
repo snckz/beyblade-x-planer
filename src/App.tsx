@@ -17,6 +17,7 @@ import { wishReleases } from './lib/reminders';
 import { ComboBuilder } from './components/ComboBuilder';
 import { Lightbox } from './components/Lightbox';
 import { DetailSheet } from './components/DetailSheet';
+import { PartSheet, type SheetPart } from './components/PartSheet';
 import { IosHint } from './components/IosHint';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UndoToast } from './components/UndoToast';
@@ -142,9 +143,11 @@ const storageBanner = (ok: boolean) => !ok && <p class="banner">{tr('Speichern a
 
 /** Vorgabe für den Kombo-Planer („Im Planer verwenden“, „Bauen“); `key` erzwingt einen frischen Planer */
 interface Preset {
-  bladeId: string;
+  bladeId?: string;
   ratchetId?: string;
   bitId?: string;
+  /** Nur die genannten Teile setzen, die übrige Auswahl im Planer bleibt (Steckbrief von Ratchet oder Bit) */
+  keep?: boolean;
   key: number;
 }
 
@@ -181,7 +184,7 @@ const MainPage = memo(function MainPage({ id, active, db, state, update, preset,
       <ErrorBoundary>
         <Suspense fallback={active ? spinner() : null}>
           {id === 'builder' && (
-            <BuilderPage key={preset?.key ?? 0} db={db} state={state} update={update} presetBladeId={preset?.bladeId} presetRatchetId={preset?.ratchetId} presetBitId={preset?.bitId} presetKey={preset?.key} meta={meta} />
+            <BuilderPage key={preset?.key ?? 0} db={db} state={state} update={update} presetBladeId={preset?.bladeId} presetRatchetId={preset?.ratchetId} presetBitId={preset?.bitId} presetKeep={preset?.keep} presetKey={preset?.key} meta={meta} />
           )}
           {id === 'parts' && <Lexikon db={db} state={state} update={update} active={active} />}
           {id === 'battle' && <BattlePage db={db} state={state} update={update} goToBuilder={goToBuilder} meta={meta} onBuild={buildCombo} />}
@@ -228,7 +231,8 @@ export function App() {
   // Erster Start: einmal nach der Sprache fragen (nur wenn sich die Antwort auch merken lässt)
   const [askLang, setAskLang] = useState(() => storedLang() === null && canStoreLang());
   const [storageOk, setStorageOk] = useState(true);
-  const [detail, setDetail] = useState<string | null>(null);
+  // Offener Steckbrief: Blade, Ratchet oder Bit – immer nur einer
+  const [detail, setDetail] = useState<{ kind: ImageKind; id: string } | null>(null);
   const [zoom, setZoom] = useState<{ id: string; kind: ImageKind } | null>(null);
   const [preset, setPreset] = useState<Preset | null>(null);
 
@@ -330,7 +334,8 @@ export function App() {
     if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 });
     else window.setTimeout(run, 1200);
   }, [!!db]);
-  const openBlade = useCallback((id: string) => setDetail(id), []);
+  const openBlade = useCallback((id: string) => setDetail({ kind: 'blade', id }), []);
+  const openPart = useCallback((kind: SheetPart, id: string) => setDetail({ kind, id }), []);
   const closeDetail = useCallback(() => setDetail(null), []);
   const openImage = useCallback((id: string, kind: ImageKind = 'blade') => setZoom({ id, kind }), []);
   const closeZoom = useCallback(() => setZoom(null), []);
@@ -372,6 +377,14 @@ export function App() {
     },
     [go],
   );
+  const usePartInBuilder = useCallback(
+    (kind: SheetPart, id: string) => {
+      setDetail(null);
+      setPreset({ ...(kind === 'ratchet' ? { ratchetId: id } : { bitId: id }), keep: true, key: Date.now() });
+      go('builder');
+    },
+    [go],
+  );
   const buildCombo = useCallback(
     (bladeId: string, ratchetId: string | undefined, bitId: string) => {
       setPreset({ bladeId, ratchetId, bitId, key: Date.now() });
@@ -391,8 +404,8 @@ export function App() {
   // Mitgelieferte Barcodes, auf die Produkte der Datenbank aufgelöst (der Kauf-Check erkennt Packungen damit sofort)
   const barcodes = useMemo(() => (db ? knownBarcodes(barcodeFeed, db.products) : {}), [barcodeFeed, db]);
   const ctx = useMemo(
-    () => ({ images, rates, openBlade, openImage, openCheck, openLimited, openTrade, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market }),
-    [images, rates, openBlade, openImage, openCheck, openLimited, openTrade, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market],
+    () => ({ images, rates, openBlade, openPart, openImage, openCheck, openLimited, openTrade, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market }),
+    [images, rates, openBlade, openPart, openImage, openCheck, openLimited, openTrade, ownedCount, bladeName, hasbroNames, barcodes, register, meta, market],
   );
 
   const unread = news.items.filter((n) => !state.seenNews.includes(n.id)).length;
@@ -492,7 +505,8 @@ export function App() {
           </ConfirmSheet>
         )}
 
-        {db && detail && <DetailSheet db={db} events={events.events} bladeId={detail} onClose={closeDetail} onUse={useInBuilder} meta={meta} />}
+        {db && detail?.kind === 'blade' && <DetailSheet db={db} events={events.events} bladeId={detail.id} onClose={closeDetail} onUse={useInBuilder} meta={meta} />}
+        {db && detail && detail.kind !== 'blade' && <PartSheet key={`${detail.kind}:${detail.id}`} db={db} kind={detail.kind} id={detail.id} onClose={closeDetail} onUse={usePartInBuilder} meta={meta} />}
         {db && zoom && <Lightbox db={db} id={zoom.id} kind={zoom.kind} onClose={closeZoom} />}
         {db && limitedOpen && (
           <ErrorBoundary>

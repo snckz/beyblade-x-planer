@@ -25,12 +25,12 @@ export function ComboStage({ resolved }: { resolved: Resolved }) {
 }
 
 /**
- * Die drei Teile der Kombo nebeneinander: Foto, Art, Bezeichnung. Die Blade führt in ihren Steckbrief.
+ * Die drei Teile der Kombo nebeneinander: Foto, Art, Bezeichnung. Jedes Teil führt in seinen Steckbrief.
  * `zoom`: Antippen eines Teils öffnet stattdessen sein Foto groß – für Fenster (z. B. der Deck-Eintrag), über denen
  * der Steckbrief nicht liegen kann. Teile ohne Foto sind dann nicht antippbar.
  */
 export function ComboParts({ resolved, zoom = false }: { resolved: Resolved; zoom?: boolean }) {
-  const { openBlade, openImage, images } = useApp();
+  const { openBlade, openPart, openImage, images } = useApp();
   const { blade, ratchet, bit } = resolved;
   if (zoom) {
     /** Ein Teil: mit Foto als Knopf zur Großansicht, sonst als reine Anzeige */
@@ -87,19 +87,41 @@ export function ComboParts({ resolved, zoom = false }: { resolved: Resolved; zoo
           </span>
         </button>
       </li>
-      <li class="combo-part">
-        <span class="combo-part-art">{ratchet ? <RatchetImage ratchet={ratchet} size="card" /> : <span class="combo-part-none" aria-hidden="true" />}</span>
-        <span class="combo-part-kind">Ratchet</span>
-        <span class="combo-part-name">{ratchet ? ratchet.id : tr('in der Blade')}</span>
-      </li>
-      <li class="combo-part">
-        <span class="combo-part-art">
-          <BitImage bit={bit} size="card" />
-        </span>
-        <span class="combo-part-kind">Bit</span>
-        <span class="combo-part-name">
-          <BitName bit={bit} />
-        </span>
+      {ratchet ? (
+        <li>
+          <button type="button" class="combo-part combo-part-link" onClick={() => openPart('ratchet', ratchet.id)} aria-label={tr('Ratchet {0}: Steckbrief öffnen', ratchet.id)}>
+            <span class="combo-part-art">
+              <RatchetImage ratchet={ratchet} size="card" />
+            </span>
+            <span class="combo-part-kind">Ratchet</span>
+            <span class="combo-part-name">
+              {ratchet.id}
+              <ChevronRight aria-hidden="true" />
+            </span>
+          </button>
+        </li>
+      ) : (
+        <li class="combo-part">
+          <span class="combo-part-art">
+            <span class="combo-part-none" aria-hidden="true" />
+          </span>
+          <span class="combo-part-kind">Ratchet</span>
+          <span class="combo-part-name">{tr('in der Blade')}</span>
+        </li>
+      )}
+      <li>
+        <button type="button" class="combo-part combo-part-link" onClick={() => openPart('bit', bit.id)} aria-label={tr('Bit {0}: Steckbrief öffnen', bit.name)}>
+          <span class="combo-part-art">
+            <BitImage bit={bit} size="card" />
+          </span>
+          <span class="combo-part-kind">Bit</span>
+          <span class="combo-part-name combo-part-go">
+            <BitName bit={bit} />
+            {/* Wortverbinder (U+2060): Der Pfeil bricht nie allein in die nächste Zeile um */}
+            {'\u2060'}
+            <ChevronRight aria-hidden="true" />
+          </span>
+        </button>
       </li>
     </ul>
   );

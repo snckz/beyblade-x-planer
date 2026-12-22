@@ -18,7 +18,7 @@ const market: MarketFeed = {
   updatedAt: '2026-12-11',
   items: [{ code: PACK, access: 'medium', note: 'Nur über B4-Stores verkauft.', asOf: '2026-12-11', resale: { low: 98, cur: 'USD', basis: 'asking', asOf: '2026-11-28', url: 'https://www.ebay.com/p/1' }, sources: [{ name: 'Blog', url: 'https://example.org/liste' }] }],
 };
-const ctx: AppCtx = { images: { source: '', blades: {} }, rates: { source: 'T', date: '2026-12-08', base: 'EUR', JPY: 174.25, THB: 36.725, USD: 1.0846 }, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market };
+const ctx: AppCtx = { images: { source: '', blades: {} }, rates: { source: 'T', date: '2026-12-08', base: 'EUR', JPY: 174.25, THB: 36.725, USD: 1.0846 }, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openPart: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market };
 
 const open = (code: string, shopPrices: UserState['shopPrices'] = {}, value: AppCtx = ctx) =>
   render(

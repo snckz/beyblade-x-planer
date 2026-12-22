@@ -2661,6 +2661,15 @@ button.blade-photo:active { transform: scale(.97); }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 26px 40px -30px #000;
 }
 .blade-photo-hero.is-cut img { filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55)); }
+/* Ratchet und Bit im Steckbrief: dasselbe Foto wie auf der Auswahlkarte, Antippen öffnet es groß */
+.sb-hero-art > .part-photo, .sb-part-zoom > .part-photo { width: 100%; }
+.sb-part-zoom { display: grid; place-items: center; width: 100%; padding: 0; border: 0; border-radius: 18px; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.sb-hero-part .part-photo.is-cut img { filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55)); }
+.sb-hero-part .bit-plaque { font-size: clamp(26px, 9vw, 40px); }
+.sb-more { justify-self: start; margin: var(--s-2) 0 var(--s-2); }
+/* „2× vorhanden“ bleibt eine Zeile; auf schmalen Bildschirmen ohne Haken, damit es neben die Beschriftung passt */
+.sb-have { white-space: nowrap; }
+@media (max-width: 360px) { .sb-have .lucide { display: none; } }
 .sb-hero-text { display: grid; justify-items: start; gap: var(--s-2); min-width: 0; }
 .sb-line {
   display: inline-flex; align-items: center; height: 26px; padding: 0 var(--s-3); border-radius: var(--r-pill);
@@ -2822,6 +2831,8 @@ button.blade-photo:active { transform: scale(.97); }
 /* Name: erst als Ganzes in die nächste Zeile, nur wenn er allein nicht passt zwischen Wörtern – nie mitten im Wort */
 .bit-name-text { min-width: 0; font-weight: 550; color: var(--text-2); overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 .combo-part-name .bit-name { justify-content: center; }
+/* Bit-Kachel mit Pfeil: Kürzel und Name als Fließtext, damit der Pfeil am letzten Wort bleibt statt allein darunter */
+.combo-part-go .bit-name { display: inline; }
 /* Kompakte Felder (Vergleich, Deck): einzeilig mit Auslassungspunkten wie bisher – als Fließtext statt Flex */
 .part-field.compact .bit-name { display: inline; }
 .part-field.compact .bit-name-text { text-wrap: nowrap; }
@@ -3222,6 +3233,10 @@ button.lex-row-art { cursor: zoom-in; }
 .lex-row-main { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 5px; }
 .lex-row-title { font: 650 16px/1.25 var(--font); letter-spacing: -.01em; color: #fff; overflow-wrap: break-word; }
 .lex-row-code { font-weight: 800; }
+/* Name von Bit oder Ratchet als Knopf zum Steckbrief – sichtbar bleibt der Titel, die Tippfläche ist 44 px hoch */
+.lex-row-open { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; margin: -12px 0; padding: 0 6px 0 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lex-row-open .lucide { flex: none; width: 15px; height: 15px; color: var(--text-3); }
+.lex-row-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lex-row-sub { font-size: 13.5px; line-height: 1.35; color: var(--muted); }
 .lex-row .height-bar { width: 100%; margin-top: 2px; }
 .lex-row-chevron { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform var(--dur-2) var(--ease); }

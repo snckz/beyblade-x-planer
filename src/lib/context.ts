@@ -12,6 +12,8 @@ export interface AppCtx {
   hasbroNames: boolean;
   /** Öffnet die Detailseite einer Blade */
   openBlade: (bladeId: string) => void;
+  /** Öffnet den Steckbrief eines Ratchets oder Bits */
+  openPart: (kind: 'ratchet' | 'bit', id: string) => void;
   /** Zeigt das Foto eines Teils groß an (Standard: Blade) */
   openImage: (id: string, kind?: ImageKind) => void;
   /** „Kaufen?“ – öffnet den Kauf-Check direkt mit Bewertung für diese Packung */
@@ -35,6 +37,6 @@ export interface AppCtx {
 
 export type ImageKind = 'blade' | 'bit' | 'ratchet';
 
-export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null });
+export const AppContext = createContext<AppCtx>({ images: { source: '', blades: {} }, rates: null, bladeName: (b) => b.name, hasbroNames: false, openBlade: () => {}, openPart: () => {}, openImage: () => {}, openCheck: () => {}, openLimited: () => {}, openTrade: () => {}, ownedCount: () => 0, barcodes: {}, register: null, meta: null, market: null });
 
 export const useApp = () => useContext(AppContext);

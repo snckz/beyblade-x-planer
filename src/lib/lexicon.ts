@@ -49,7 +49,7 @@ export function bitText(bit: Bit): string {
 }
 
 /** Höhe in Millimetern mit Komma und einer Nachkommastelle („6,0“) */
-const mm = (h: number | null | undefined) => (h == null ? '?' : fmtNum(h, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+export const mm = (h: number | null | undefined) => (h == null ? '?' : fmtNum(h, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 export function ratchetText(r: Ratchet): string {
   if (r.contacts === null) return tr('Sonderform ohne klassische Zacken, {0} mm hoch.', mm(r.heightMm));
