@@ -322,7 +322,7 @@ describe('Lexikon: Unterseiten wischen', () => {
     later(600);
     expect(selected()).toBe('Bits');
     later(300);
-    swipe(current().querySelector('.lex-list')!, 120, 300);
+    swipe(current().querySelector('.lex-grid')!, 120, 300);
     later(600);
     expect(selected()).toBe('Blades');
   });

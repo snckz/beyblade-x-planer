@@ -24,6 +24,9 @@ export const ratchetHeights = (ratchets: Ratchet[]): number[] =>
 /** Höhe mit deutschem Komma, z. B. „6,0 mm“. */
 export const heightLabel = (mm: number) => `${fmtNum(mm, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm`;
 
+/** Zacken eines Ratchets; Sonderformen (ohne Angabe in den Daten) bekommen keine erfundene Zahl. */
+export const teethLabel = (n?: number | null) => (n == null ? tr('Sonderform') : n === 1 ? tr('1 Zacke') : tr('{0} Zacken', n));
+
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 
 /**

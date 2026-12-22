@@ -3178,8 +3178,8 @@ html.phone-landscape .rotate-hint {
 .saved-row .chip { flex: none; }
 
 /* ==========================================================================================================
-   Referenz-Optik: Lexikon – Suche und Typ-Chips wie in der Auswahl, Blades als Fotokarten,
-   Bits, Ratchets und Begriffe als Zeilen mit Bildfläche, Text und Pfeil.
+   Referenz-Optik: Lexikon – Suche und Typ-Chips wie in der Auswahl, Blades, Bits und Ratchets als Fotokarten,
+   Begriffe als Zeilen mit Symbol, Text und Pfeil.
    ========================================================================================================== */
 .lex-filters { gap: var(--s-3); }
 .lex-filters .search-field input { width: 100%; height: 48px; padding: 0 var(--s-4) 0 48px; border-radius: var(--r-pill); border-color: var(--hair); font-size: 16px; -webkit-appearance: none; appearance: none; }
@@ -3215,30 +3215,40 @@ html.phone-landscape .rotate-hint {
 .lex-card-badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
 .lex-card-note { font-size: 12px; line-height: 1.35; color: var(--faint); overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* ---- Bits, Ratchets, Begriffe: Zeilen ---- */
+/* ---- Bits und Ratchets: dieselbe Fotokarte wie die Blades. Das Teil liegt auf neutralem Licht, damit sich auch
+   dunkle Ratchets und Bits vom Graphit abheben; bei Bits kommt die Typfarbe dazu. ---- */
+.lex-part-art { display: grid; place-items: center; width: 62%; max-width: 118px; margin: var(--s-2) 0 var(--s-1); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+.lex-part-art::before {
+  inset: -12%;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 58%, rgba(255, 255, 255, 0)),
+    radial-gradient(closest-side, color-mix(in srgb, var(--aura, transparent) 24%, transparent), transparent);
+}
+/* Schatten unter dem Teil */
+.lex-part-art::after { content: ''; position: absolute; left: 16%; right: 16%; bottom: -6%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.lex-part-art > .part-photo { position: relative; z-index: 1; width: 100%; }
+button.lex-part-art { cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.lex-card-code { font-weight: 800; }
+.lex-card-part .lex-card-badges { margin-top: auto; padding-top: 2px; }
+.lex-card-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; max-width: 100%; font: 600 12.5px/1.4 var(--font); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lex-card-facts > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lex-card-facts .lucide { flex: none; width: 12px; height: 12px; color: var(--faint); }
+
+/* ---- Begriffe: Zeilen ---- */
 .lex-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .lex-row {
   display: block; border-radius: 20px; border: 1px solid var(--hair);
   background: linear-gradient(155deg, var(--surface-3) 0%, var(--surface-2) 52%, var(--window) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
 }
-.lex-row > summary, .lex-row-static { display: flex; align-items: center; gap: var(--s-3); min-height: 72px; padding: 10px var(--s-3); }
+.lex-row > summary { display: flex; align-items: center; gap: var(--s-3); min-height: 72px; padding: 10px var(--s-3); }
 .lex-row > summary { list-style: none; cursor: pointer; border-radius: inherit; }
 .lex-row > summary::-webkit-details-marker { display: none; }
 .lex-row-art { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: none; color: inherit; }
-.lex-row-art > .part-photo { width: 100%; }
-button.lex-row-art { cursor: zoom-in; }
 .lex-row-icon { border-radius: 16px; border: 1px solid var(--hair-2); background: rgba(0, 0, 0, .26); color: #ff8a9a; }
 .lex-row-icon .lucide { width: 22px; height: 22px; }
 .lex-row-main { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 5px; }
 .lex-row-title { font: 650 16px/1.25 var(--font); letter-spacing: -.01em; color: #fff; overflow-wrap: break-word; }
-.lex-row-code { font-weight: 800; }
-/* Name von Bit oder Ratchet als Knopf zum Steckbrief – sichtbar bleibt der Titel, die Tippfläche ist 44 px hoch */
-.lex-row-open { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; margin: -12px 0; padding: 0 6px 0 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.lex-row-open .lucide { flex: none; width: 15px; height: 15px; color: var(--text-3); }
-.lex-row-open:hover { text-decoration: underline; text-underline-offset: 3px; }
-.lex-row-sub { font-size: 13.5px; line-height: 1.35; color: var(--muted); }
-.lex-row .height-bar { width: 100%; margin-top: 2px; }
 .lex-row-chevron { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform var(--dur-2) var(--ease); }
 .lex-row[open] .lex-row-chevron { transform: rotate(180deg); }
 .lex-row .lex-text { margin: 0; padding: 0 var(--s-4) var(--s-4) calc(52px + var(--s-3) + var(--s-3)); font-size: 14.5px; line-height: 1.5; color: var(--text-2); }

@@ -10,7 +10,7 @@ import { BIT_CUTOUT, BitImage, RATCHET_CUTOUT, RatchetImage } from './BitImage';
 import { pauseCutouts, prefetchCutout, type CutoutOptions } from '../lib/cutout';
 import { useApp } from '../lib/context';
 import { BitName } from './ui';
-import { filterRatchets, heightLabel, ratchetHeights, teethGroups, type TeethGroup } from '../lib/ratchetFilter';
+import { filterRatchets, heightLabel, ratchetHeights, teethGroups, teethLabel, type TeethGroup } from '../lib/ratchetFilter';
 import { attachCategorySwipe, type SwipeHandle } from '../lib/categorySwipe';
 import { ChevronRight, Cog, Link2, MoveVertical, Plus, RotateCcw, Scale, Search, Shield, Swords, Timer, X, ZoomIn } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
@@ -616,8 +616,7 @@ function pageSources(
   return out.filter((x) => x.src);
 }
 
-/** Zacken eines Ratchets; Sonderformen (ohne Angabe in den Daten) bekommen keine erfundene Zahl. */
-const teeth = (n?: number | null) => (n == null ? tr('Sonderform') : n === 1 ? tr('1 Zacke') : tr('{0} Zacken', n));
+const teeth = teethLabel;
 /** Höhe mit deutschem Komma, z. B. „6,0 mm“. */
 const heightMm = (mm?: number | null) => (mm == null ? '' : heightLabel(mm));
 

@@ -220,7 +220,7 @@ describe('Lexikon', () => {
     expect(names().map((n) => n.replace(/ ungeprüft.*/, ''))).toEqual(['Cobalt Dragoon']);
   });
 
-  it('Bits: Zeile klappt die Erklärung auf, das Foto öffnet nur die Großansicht, der Name den Steckbrief', () => {
+  it('Bits als Karten wie die Blades: Die Karte führt in den Steckbrief, das Foto öffnet nur die Großansicht', () => {
     const openImage = vi.fn();
     const openPart = vi.fn();
     const view = render(
@@ -229,22 +229,36 @@ describe('Lexikon', () => {
       </Probe>,
     );
     open(view, 'Bits');
-    const rows = [...view.container.querySelectorAll('details.lex-row')] as HTMLDetailsElement[];
-    expect(rows.map((r) => text(r.querySelector('.lex-row-title')))).toEqual(['F Flat: Steckbrief öffnen', 'H Hexa: Steckbrief öffnen', 'B Ball: Steckbrief öffnen']);
-    expect(text(rows[0]!.querySelector('.lex-text'))).toContain('flache Spitze');
-    const zoom = within(rows[0]!).getByRole('button', { name: 'Bit F: Bild vergrößern' });
-    fireEvent.click(zoom);
+    const cards = [...view.container.querySelectorAll('.lex-grid > .lex-card')] as HTMLElement[];
+    expect(cards.map((c) => text(c.querySelector('.lex-card-name')))).toEqual(['F Flat', 'H Hexa', 'B Ball']);
+    expect(cards.map((c) => text(c.querySelector('.lex-card-badges')))).toEqual(['Attack', 'Balance', 'Stamina']);
+    expect(cards[0]!.classList.contains('aura-attack')).toBe(true);
+    // keine aufklappbaren Zeilen mehr – die Erklärung steht im Steckbrief
+    expect(view.container.querySelector('details.lex-row')).toBeNull();
+    fireEvent.click(within(cards[0]!).getByRole('button', { name: 'Bit F: Bild vergrößern' }));
     expect(openImage).toHaveBeenCalledWith('F', 'bit');
-    expect(rows[0]!.open).toBe(false);
-    // ohne Foto kein Vergrößern-Knopf
-    expect(within(rows[1]!).queryByRole('button', { name: /Bild vergrößern/ })).toBeNull();
-    // der Name führt in den Steckbrief, ohne die Zeile aufzuklappen
-    fireEvent.click(within(rows[1]!).getByRole('button', { name: 'H Hexa: Steckbrief öffnen' }));
+    expect(openPart).not.toHaveBeenCalled();
+    // ohne Foto kein Vergrößern-Knopf, sondern das Kürzel als Plakette
+    expect(within(cards[1]!).queryByRole('button', { name: /Bild vergrößern/ })).toBeNull();
+    expect(text(cards[1]!.querySelector('.bit-plaque'))).toBe('H');
+    fireEvent.click(within(cards[1]!).getByRole('button', { name: 'H Hexa' }));
     expect(openPart).toHaveBeenCalledWith('bit', 'H');
-    expect(rows[1]!.open).toBe(false);
   });
 
-  it('Ratchets und Begriffe als Zeilen, Höhe mit Komma; die Bezeichnung öffnet den Steckbrief', () => {
+  it('Typfilter und Suche wirken auch auf die Bit-Karten', () => {
+    const view = render(<Lexikon db={db} state={{ ...EMPTY_STATE }} update={() => noop} />);
+    open(view, 'Bits');
+    const names = () => [...view.container.querySelectorAll('.lex-card-name')].map(text);
+    fireEvent.click(view.getByRole('button', { name: 'Stamina' }));
+    expect(names()).toEqual(['B Ball']);
+    fireEvent.click(view.getByRole('button', { name: 'Alle' }));
+    fireEvent.input(view.getByRole('searchbox', { name: 'Suchen' }), { target: { value: 'hex' } });
+    expect(names()).toEqual(['H Hexa']);
+    fireEvent.input(view.getByRole('searchbox', { name: 'Suchen' }), { target: { value: 'gibtsnicht' } });
+    expect(view.container.textContent).toContain('Keine Bits gefunden');
+  });
+
+  it('Ratchets als Karten mit Zacken und Höhe (mit Komma); Begriffe bleiben aufklappbare Zeilen', () => {
     const openPart = vi.fn();
     const view = render(
       <Probe openBlade={vi.fn()} openImage={vi.fn()} openPart={openPart}>
@@ -252,11 +266,16 @@ describe('Lexikon', () => {
       </Probe>,
     );
     open(view, 'Ratchets');
-    const rows = [...view.container.querySelectorAll('.lex-row')] as HTMLElement[];
-    expect(rows.map((r) => text(r.querySelector('.lex-row-code')))).toEqual(['3-60', '1-60', '9-60']);
-    fireEvent.click(within(rows[1]!).getByRole('button', { name: '1-60: Steckbrief öffnen' }));
+    const cards = [...view.container.querySelectorAll('.lex-grid > .lex-card')] as HTMLElement[];
+    expect(cards.map((c) => text(c.querySelector('.lex-card-name')))).toEqual(['3-60', '1-60', '9-60']);
+    expect(cards.map((c) => [...c.querySelectorAll('.lex-card-facts > span')].map(text))).toEqual([
+      ['3 Zacken', 'Höhe 6,0 mm'],
+      ['1 Zacke', 'Höhe 6,0 mm'],
+      ['9 Zacken', 'Höhe 6,0 mm'],
+    ]);
+    expect(view.container.querySelector('.lex-intro')!.textContent).toContain('3-60 heißt also 3 Zacken und 6,0 mm.');
+    fireEvent.click(within(cards[1]!).getByRole('button', { name: '1-60' }));
     expect(openPart).toHaveBeenCalledWith('ratchet', '1-60');
-    expect(text(rows[0]!.querySelector('.lex-row-sub'))).toContain('6,0 mm hoch');
     open(view, 'Begriffe');
     expect(view.container.querySelectorAll('details.lex-row').length).toBeGreaterThan(5);
   });

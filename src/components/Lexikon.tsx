@@ -8,13 +8,14 @@ import { AnnouncedMark, Empty, TYPE_ICON, TypeChip, UnverifiedMark } from './ui'
 import { useRelease } from '../lib/useRelease';
 import { BladePhoto } from './BeyImage';
 import { useApp } from '../lib/context';
-import { bitText, ratchetText, TERMS } from '../lib/lexicon';
+import { TERMS } from '../lib/lexicon';
+import { heightLabel, teethLabel } from '../lib/ratchetFilter';
 import { CardAlbum } from './CardAlbum';
 import { NEIGHBOR_DELAY_MS, TabPager } from './TabPager';
 import { useProgressive } from '../lib/useProgressive';
 import { BitImage, RatchetImage } from './BitImage';
 import type { ComponentChildren } from 'preact';
-import { Bomb, BookOpen, ChevronDown, ChevronRight, Cog, Cone, Disc3, Factory, Layers, LayoutGrid, Link2, LogOut, Package, RotateCcw, Route, Search, Target, Timer, Zap } from 'lucide-preact';
+import { Bomb, BookOpen, ChevronDown, Cog, Cone, Disc3, Factory, Layers, LayoutGrid, Link2, LogOut, MoveVertical, Package, RotateCcw, Route, Search, Target, Timer, Zap } from 'lucide-preact';
 
 interface Props {
   db: Database;
@@ -34,22 +35,13 @@ const PIN_GAP = 8;
 /** Ein eigenes Symbol je Begriff – in der Reihenfolge von TERMS (lib/lexicon.ts). Fehlt eines, steht das Buch da. */
 const TERM_ICONS = [Disc3, Cog, Cone, Zap, Route, Target, LogOut, Bomb, Timer, Layers, Link2, RotateCcw, LayoutGrid, Package, Factory];
 /**
- * Teilefoto in einer Lexikon-Zeile. Gibt es ein Foto, öffnet Antippen die Großansicht –
- * auch innerhalb eines <summary>, ohne die Zeile auf- oder zuzuklappen.
+ * Teilefoto auf der Lexikon-Karte von Bit und Ratchet. Gibt es ein Foto, öffnet Antippen die Großansicht –
+ * der Rest der Karte führt in den Steckbrief (wie bei den Blades).
  */
 function PartArt({ has, label, onZoom, children }: { has: boolean; label: string; onZoom: () => void; children: ComponentChildren }) {
-  if (!has) return <span class="lex-row-art">{children}</span>;
+  if (!has) return <span class="lex-card-art lex-part-art">{children}</span>;
   return (
-    <button
-      type="button"
-      class="lex-row-art zoom"
-      aria-label={tr('{0}: Bild vergrößern', label)}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onZoom();
-      }}
-    >
+    <button type="button" class="lex-card-art lex-part-art zoom" aria-label={tr('{0}: Bild vergrößern', label)} onClick={onZoom}>
       {children}
     </button>
   );
@@ -199,38 +191,18 @@ export function Lexikon({ db, state, update, active = true }: Props) {
           <Rows
             items={bits}
             resetKey={filterKey}
-            class="lex-list"
+            class="lex-grid"
             row={(b) => (
-              <li key={b.id}>
-                <details class={`lex-row aura-${b.type}`}>
-                  <summary>
-                    <PartArt has={!!images.bits?.[b.id]?.thumb} label={`Bit ${b.id}`} onZoom={() => openImage(b.id, 'bit')}>
-                      <BitImage bit={b} size="card" />
-                    </PartArt>
-                    <span class="lex-row-main">
-                      <span class="lex-row-title">
-                        {/* Im <summary>: Antippen des Namens öffnet den Steckbrief, ohne die Zeile auf- oder zuzuklappen */}
-                        <button
-                          type="button"
-                          class="lex-row-open"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            openPart('bit', b.id);
-                          }}
-                        >
-                          <span class="lex-row-code">{b.id}</span> {b.name}
-                          <span class="sr-only">: {tr('Steckbrief öffnen')}</span>
-                          <ChevronRight aria-hidden="true" />
-                        </button>{' '}
-                        <UnverifiedMark show={!!b.uncertain} /> <AnnouncedMark {...rel.part('bits', b.id)} />
-                      </span>
-                      <TypeChip type={b.type} />
-                    </span>
-                    <ChevronDown class="lex-row-chevron" aria-hidden="true" />
-                  </summary>
-                  <p class="lex-text">{bitText(b)}</p>
-                </details>
+              <li key={b.id} class={`lex-card lex-card-part aura-${b.type}`}>
+                <PartArt has={!!images.bits?.[b.id]?.thumb} label={`Bit ${b.id}`} onZoom={() => openImage(b.id, 'bit')}>
+                  <BitImage bit={b} size="card" />
+                </PartArt>
+                <button type="button" class="lex-card-name title-btn" onClick={() => openPart('bit', b.id)}>
+                  <span class="lex-card-code">{b.id}</span> {b.name} <UnverifiedMark show={!!b.uncertain} /> <AnnouncedMark {...rel.part('bits', b.id)} />
+                </button>
+                <span class="lex-card-badges">
+                  <TypeChip type={b.type} />
+                </span>
               </li>
             )}
           />
@@ -246,26 +218,29 @@ export function Lexikon({ db, state, update, active = true }: Props) {
           <Rows
             items={ratchets}
             resetKey={filterKey}
-            class="lex-list"
+            class="lex-grid"
             row={(r) => (
-              <li key={r.id} class="lex-row lex-row-static">
+              <li key={r.id} class="lex-card lex-card-part">
                 <PartArt has={!!images.ratchets?.[r.id]?.thumb} label={`Ratchet ${r.id}`} onZoom={() => openImage(r.id, 'ratchet')}>
                   <RatchetImage ratchet={r} size="card" />
                 </PartArt>
-                <div class="lex-row-main">
-                  <span class="lex-row-title">
-                    <button type="button" class="lex-row-open" onClick={() => openPart('ratchet', r.id)}>
-                      <span class="lex-row-code">{r.id}</span>
-                      <span class="sr-only">: {tr('Steckbrief öffnen')}</span>
-                      <ChevronRight aria-hidden="true" />
-                    </button>{' '}
-                    <AnnouncedMark {...rel.part('ratchets', r.id)} />
+                <button type="button" class="lex-card-name title-btn" onClick={() => openPart('ratchet', r.id)}>
+                  {r.id} <AnnouncedMark {...rel.part('ratchets', r.id)} />
+                </button>
+                {/* Zacken und Höhe wie auf der Auswahlkarte; nebeneinander, wenn Platz ist, sonst untereinander */}
+                <span class="lex-card-facts">
+                  <span>
+                    <Cog aria-hidden="true" />
+                    {teethLabel(r.contacts)}
                   </span>
-                  <span class="lex-row-sub">{ratchetText(r)}</span>
-                  <span class="height-bar" aria-hidden="true">
-                    <span style={{ width: `${Math.min(100, ((r.heightMm ?? 0) / 9) * 100)}%` }} />
-                  </span>
-                </div>
+                  {r.heightMm != null && (
+                    <span>
+                      <MoveVertical aria-hidden="true" />
+                      <span class="sr-only">{tr('Höhe')} </span>
+                      {heightLabel(r.heightMm)}
+                    </span>
+                  )}
+                </span>
               </li>
             )}
           />

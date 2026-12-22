@@ -123,8 +123,8 @@ export function bladeTraits(
 }
 
 /**
- * Besonderheiten eines Ratchets: Turnier-Meta, Zackenzahl und Höhe – dieselben Schwellen und Aussagen wie die
- * Kurzbeschreibung im Lexikon (`ratchetText`), hier einzeln aufgeführt.
+ * Besonderheiten eines Ratchets: Turnier-Meta, Zackenzahl (ab 7 viele, bis 2 wenige) und Höhe
+ * (bis 5,5 mm niedrig, ab 8 mm hoch).
  */
 export function ratchetTraits(db: Database, ratchet: Ratchet, meta: MetaFeed | null): Trait[] {
   const out: Trait[] = [];

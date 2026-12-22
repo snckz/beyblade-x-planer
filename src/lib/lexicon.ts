@@ -1,5 +1,5 @@
 import { tr, fmtNum } from './i18n';
-import type { Bit, Ratchet } from './types';
+import type { Bit } from './types';
 import { TYPE_LABEL } from './analysis';
 
 /** Kurze Erklärungen zu den Bits (eigene Formulierungen). */
@@ -50,13 +50,6 @@ export function bitText(bit: Bit): string {
 
 /** Höhe in Millimetern mit Komma und einer Nachkommastelle („6,0“) */
 export const mm = (h: number | null | undefined) => (h == null ? '?' : fmtNum(h, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-
-export function ratchetText(r: Ratchet): string {
-  if (r.contacts === null) return tr('Sonderform ohne klassische Zacken, {0} mm hoch.', mm(r.heightMm));
-  const z = r.contacts >= 7 ? tr('Viele Zacken: sehr guter Burst-Schutz.') : r.contacts <= 2 ? tr('Wenige Zacken: große Trefferfläche, aber höheres Burst-Risiko.') : tr('Mittlere Zackenzahl: ausgewogen.');
-  const h = (r.heightMm ?? 0) <= 5.5 ? tr('Niedrig: trifft Gegner von unten.') : (r.heightMm ?? 0) >= 8 ? tr('Hoch: trifft über niedrige Gegner hinweg, ist aber anfälliger.') : tr('Mittlere Höhe.');
-  return tr('{0} Zacken, {1} mm hoch. {2} {3}', r.contacts, mm(r.heightMm), z, h);
-}
 
 export interface Term {
   term: string;
