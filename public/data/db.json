@@ -1749,10 +1749,11 @@
       "line": "CX",
       "type": "attack",
       "spin": "right",
-      "verified": false,
+      "verified": true,
       "imported": true,
       "wikiTitle": "Tread Hedgehog NJ 4-55LF",
-      "note": "Aus der Hasbro-Produktliste übernommen."
+      "note": "Aus der Hasbro-Produktliste übernommen.",
+      "weightG": null
     }
   ],
   "ratchets": [
@@ -6988,6 +6989,36 @@
     },
     {
       "code": "G4679-03",
+      "name": "Booster Tread Hedgehog 4-55LF",
+      "hasbroName": "Booster Tread Hedgehog 4-55LF",
+      "kind": "booster",
+      "bladeId": "TreadHedgehog",
+      "ratchetId": "4-55",
+      "bitId": "LF",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 14.99,
+      "verified": true,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Tread_Hedgehog_NJ_4-55LF"
+    },
+    {
+      "code": "G4678",
+      "name": "Booster Shatter Horus 3-85MO",
+      "hasbroName": "Booster Shatter Horus 3-85MO",
+      "kind": "booster",
+      "bladeId": "HorusShatter",
+      "ratchetId": "3-85",
+      "bitId": "MO",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 14.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Shatter_Horus_3-85MO"
+    },
+    {
+      "code": "G4711",
       "name": "Booster Tread Hedgehog 4-55LF",
       "hasbroName": "Booster Tread Hedgehog 4-55LF",
       "kind": "booster",
