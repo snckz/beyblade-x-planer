@@ -155,12 +155,9 @@
     "blades": [],
     "ratchets": [],
     "bits": [],
-    "products": [
-      "G4678",
-      "G4711"
-    ]
+    "products": []
   },
-  "existing": 170,
+  "existing": 172,
   "updated": [],
   "conflicts": [],
   "names": [],
@@ -261,5 +258,5 @@
     "G4679-02",
     "G4679-03"
   ],
-  "summary": "2 neue Produkte, 0 neue Blades, 0 neue Ratchets, 0 neue Bits, 170 vorhandene wiedererkannt, 2 nicht in der Quelle (behalten), 15 Nummern ohne erkennbaren Kreisel"
+  "summary": "0 neue Produkte, 0 neue Blades, 0 neue Ratchets, 0 neue Bits, 172 vorhandene wiedererkannt, 2 nicht in der Quelle (behalten), 15 Nummern ohne erkennbaren Kreisel"
 }
