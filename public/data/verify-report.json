@@ -1,13 +1,15 @@
 {
-  "blades": [],
-  "bits": [],
-  "products": 0,
-  "mismatches": [],
-  "unreleased": [
-    "FoxBlast (2026-12-26)"
+  "blades": [
+    "FoxBlast"
   ],
+  "bits": [],
+  "products": 9,
+  "mismatches": [],
+  "unreleased": [],
   "notFound": [],
   "releaseConfirmed": [],
-  "releasePending": [],
+  "releasePending": [
+    "UX-22"
+  ],
   "fetched": 9
 }
