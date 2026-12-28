@@ -17,10 +17,10 @@ const blades = [
   B('DranDagger', 'BX', 'attack', 'right', true, { hasbroName: 'Dagger Dran' }),
   B('HellsChain', 'BX', 'balance', 'right', true, { note: 'Zweistufige Klinge mit unterschiedlichem oberen und unteren Teil, um Gegner jeder Höhe zu treffen.' }),
   B('PhoenixWing', 'BX', 'attack', 'right', true, { note: 'Drei schwere, lackierte Metallklingen für wuchtige Treffer.' }),
-  B('WyvernGale', 'BX', 'stamina', 'right', false),
+  B('WyvernGale', 'BX', 'stamina', 'right', false, { note: 'Vier stromlinienförmige Klingen senken den Luftwiderstand und verlängern so die Drehzeit.' }),
   B('UnicornSting', 'BX', 'balance', 'right', true, { hasbroName: 'Sting Unicorn', note: 'Asymmetrische Klinge mit zwei sehr unterschiedlichen Seiten, die Angriff und Verteidigung verbindet.' }),
   B('SphinxCowl', 'BX', 'defense', 'right', true, { hasbroName: 'Cowl Sphinx', note: 'Neun kurze Klingen in Serienschlag-Form, die gegnerische Treffer verteilen und zurückwerfen.' }),
-  B('TyrannoBeat', 'BX', 'attack', 'right', false),
+  B('TyrannoBeat', 'BX', 'attack', 'right', false, { note: 'Acht dicke, gezackte Klingen für schwer vorhersehbare Treffer.' }),
   B('CobaltDragoon', 'BX', 'attack', 'left', true, { note: 'Erster Linksdreher der X-Serie – seine Dash-Angriffe laufen entgegen der Bahn rechtsdrehender Beys.' }),
   B('CrimsonGaruda', 'BX', 'balance', 'right', false, { note: 'Wendbare Klinge: eine Seite spart Ausdauer, die andere ist auf Konter-Treffer ausgelegt.' }),
   B('DranStrike', 'BX', 'attack', 'right', false, { note: 'Metall zieht sich bis zur Mitte der Klinge – steifer und gleichmäßig verteiltes Gewicht.' }),
@@ -107,6 +107,13 @@ for (const p of products) {
   if (b && b.name !== b.id) p.name = p.name.replace(new RegExp(`\\b${b.id}\\b`), b.name);
 }
 
+// Gimmick-Beschreibungen für Blades aus dem Katalog-Import (Quelle: Takara-Tomy-Produktseiten).
+const importedNotes = {
+  HorusShatter: 'Klinge fällt von der Mitte schirmförmig nach außen ab und sammelt das Gewicht in der Mitte – für ruhigen, stabilen Lauf.',
+  HellsNether: 'Höhe der Klinge lässt sich umstellen, um die Taktik an den Gegner anzupassen.',
+  MeteorDragoon: 'Linksdreher mit großen Gummiklingen, die rechtsdrehenden Gegnern Drehung abnehmen.',
+};
+
 // Vom Katalog-Import (scripts/import-catalog.mjs) ergänzte Einträge bleiben erhalten,
 // solange sie hier nicht von Hand gepflegt werden.
 const dbUrl = new URL('../public/data/db.json', import.meta.url);
@@ -117,6 +124,7 @@ if (existsSync(dbUrl)) {
     for (const x of list ?? []) if (x.imported && !have.has(x[key])) mine.push(x);
   };
   keep(old.blades, blades, 'id');
+  for (const b of blades) if (b.imported && !b.note && importedNotes[b.id]) b.note = importedNotes[b.id];
   keep(old.ratchets, ratchets, 'id');
   keep(old.bits, bits, 'id');
   keep(old.products, products, 'code');

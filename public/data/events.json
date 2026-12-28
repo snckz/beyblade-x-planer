@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "events": [
     {
       "id": "release-valkyrievolt-gunmetal",
@@ -108,6 +108,28 @@
       "confirmed": true
     },
     {
+      "id": "gsa-shatterdome-4-wien-2027",
+      "kind": "tournament",
+      "date": "2027-01-02",
+      "title": "GSA SpielRaum Beyblade X Shatterdome #4",
+      "place": "Schmalzhofgasse 8, 1060 Wien",
+      "country": "AT",
+      "url": "https://oazis.app/evenements/gsa-spielraum-beyblade-x-shatterdome-4",
+      "note": "18–22 Uhr. Community-Turnier laut Event-Portal Oazis, vom Veranstalter noch nicht bestätigt gefunden. Adresse vorab prüfen: Das Geschäft SpielRaum selbst sitzt in der Otto-Bauer-Gasse 17.",
+      "confirmed": false
+    },
+    {
+      "id": "meet-n-rip-2-wien-2027",
+      "kind": "event",
+      "date": "2027-01-06",
+      "title": "Meet N Rip #2 (Beyblade X)",
+      "place": "Rudolf-Waisenhorn-Gasse 29, 1230 Wien",
+      "country": "AT",
+      "url": "https://oazis.app/en/event/meet-n-rip-2",
+      "note": "14:30–23 Uhr. Community-Treffen laut Event-Portal Oazis, vom Veranstalter noch nicht bestätigt gefunden.",
+      "confirmed": false
+    },
+    {
       "id": "popup-shop-tokyo-anime-center-2027",
       "kind": "event",
       "date": "2027-01-07",
@@ -132,6 +154,18 @@
       "confirmed": true
     },
     {
+      "id": "g1-2026-27-januar",
+      "kind": "tournament",
+      "date": "2027-01-11",
+      "endDate": "2027-01-31",
+      "title": "BEYBLADE X X-TREME CUP G1 2026-27 (Januar-Vorrunden)",
+      "place": "Tokio, Osaka, Aichi",
+      "country": "JP",
+      "url": "https://beyblade.takaratomy.co.jp/beyblade-x/event/g1_pre2026_27.html",
+      "note": "Qualifikation für die Japan Championship: Tokio 11.1., Osaka 16.1. (6–12 Jahre) und 17.1., Aichi 31.1. Je bis zu 512 Spieler, Teilnahme nur nach Bewerbung.",
+      "confirmed": true
+    },
+    {
       "id": "plus-one-bit-kampagne-2027-01",
       "kind": "event",
       "date": "2027-01-23",
@@ -141,6 +175,39 @@
       "url": "https://beyblade.takaratomy.co.jp/beyblade-x/news/news260615_6.html",
       "note": "Verschobene Sommer-Aktion: ab 3.000 Yen Einkauf zufällig ein Sonderfarben-Bit (U, GB oder W), solange der Vorrat reicht.",
       "confirmed": true
+    },
+    {
+      "id": "beyblade-x-cash-cup-5-wien-2027",
+      "kind": "tournament",
+      "date": "2027-01-23",
+      "title": "Beyblade X Cash Cup #5",
+      "place": "Anton-Baumgartner-Straße 40, 1230 Wien",
+      "country": "AT",
+      "url": "https://oazis.app/en/event/beyblade-x-cash-cup-5",
+      "note": "13–18 Uhr. Community-Turnier laut Event-Portal Oazis, vom Veranstalter noch nicht bestätigt gefunden.",
+      "confirmed": false
+    },
+    {
+      "id": "gsa-shatterbox-1-graz-2027",
+      "kind": "tournament",
+      "date": "2027-01-31",
+      "title": "GSA Shatterbox #1",
+      "place": "Eggenberger Allee 31, Graz",
+      "country": "AT",
+      "url": "https://oazis.app/en/event/gsa-shatterbox-1",
+      "note": "12–20 Uhr. Community-Turnier laut Event-Portal Oazis, vom Veranstalter noch nicht bestätigt gefunden.",
+      "confirmed": false
+    },
+    {
+      "id": "leipzig-esports-treffen-2027-02-02",
+      "kind": "event",
+      "date": "2027-02-02",
+      "title": "Beyblade-X Community-Treffen bei Leipzig eSports",
+      "place": "Scherlstraße 11, 04103 Leipzig",
+      "country": "DE",
+      "url": "https://rausgegangen.de/en/events/leipzig-esports-beybladex-community-treffen-51/",
+      "note": "18–22 Uhr im Vereinsheim, Eintritt frei. Laut Veranstaltungskalender jeden Dienstag; einzelne Termine vorab beim Verein prüfen.",
+      "confirmed": false
     },
     {
       "id": "g2-2027-winter",

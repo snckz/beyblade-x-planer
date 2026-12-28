@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "blades": [
     {
       "id": "DranSword",
@@ -147,6 +147,7 @@
       "type": "stamina",
       "spin": "right",
       "verified": true,
+      "note": "Vier stromlinienförmige Klingen senken den Luftwiderstand und verlängern so die Drehzeit.",
       "weightG": 31.9
     },
     {
@@ -178,6 +179,7 @@
       "type": "attack",
       "spin": "right",
       "verified": true,
+      "note": "Acht dicke, gezackte Klingen für schwer vorhersehbare Treffer.",
       "weightG": 37
     },
     {
@@ -536,7 +538,8 @@
       "wikiTitle": "MeteorDragoon 3-70J",
       "weightG": 39,
       "hasbroName": "Meteoroid Dragoon",
-      "hasbroNameAuto": true
+      "hasbroNameAuto": true,
+      "note": "Linksdreher mit großen Gummiklingen, die rechtsdrehenden Gegnern Drehung abnehmen."
     },
     {
       "id": "PegasusBlast",
@@ -832,7 +835,8 @@
       "wikiTitle": "HorusShatter 3-85MO",
       "weightG": 32.9,
       "hasbroName": "Shatter Horus",
-      "hasbroNameAuto": true
+      "hasbroNameAuto": true,
+      "note": "Klinge fällt von der Mitte schirmförmig nach außen ab und sammelt das Gewicht in der Mitte – für ruhigen, stabilen Lauf."
     },
     {
       "id": "FoxBlast",
@@ -945,7 +949,8 @@
       "integratedRatchet": true,
       "weightG": null,
       "hasbroName": "Nether Incendio",
-      "hasbroNameAuto": true
+      "hasbroNameAuto": true,
+      "note": "Höhe der Klinge lässt sich umstellen, um die Taktik an den Gegner anzupassen."
     },
     {
       "id": "WyvernHover",
