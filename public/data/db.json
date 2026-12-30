@@ -7036,6 +7036,36 @@
       "verified": true,
       "imported": true,
       "source": "https://beyblade.fandom.com/wiki/Tread_Hedgehog_NJ_4-55LF"
+    },
+    {
+      "code": "G4660",
+      "name": "Booster Scythe Incendio 4-60T",
+      "hasbroName": "Booster Scythe Incendio 4-60T",
+      "kind": "booster",
+      "bladeId": "HellsScythe",
+      "ratchetId": "4-60",
+      "bitId": "T",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 9.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Scythe_Incendio_4-60T"
+    },
+    {
+      "code": "G4661",
+      "name": "Set Helm Knight 3-80N",
+      "hasbroName": "Set Helm Knight 3-80N",
+      "kind": "set",
+      "bladeId": "KnightShield",
+      "ratchetId": "3-80",
+      "bitId": "N",
+      "region": "hasbro",
+      "priceJpy": null,
+      "priceUsd": 9.99,
+      "verified": false,
+      "imported": true,
+      "source": "https://beyblade.fandom.com/wiki/Helm_Knight_3-80N"
     }
   ]
 }
