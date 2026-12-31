@@ -7048,7 +7048,7 @@
       "region": "hasbro",
       "priceJpy": null,
       "priceUsd": 9.99,
-      "verified": false,
+      "verified": true,
       "imported": true,
       "source": "https://beyblade.fandom.com/wiki/Scythe_Incendio_4-60T"
     },
@@ -7063,7 +7063,7 @@
       "region": "hasbro",
       "priceJpy": null,
       "priceUsd": 9.99,
-      "verified": false,
+      "verified": true,
       "imported": true,
       "source": "https://beyblade.fandom.com/wiki/Helm_Knight_3-80N"
     }

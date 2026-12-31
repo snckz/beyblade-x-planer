@@ -1,7 +1,7 @@
 {
   "blades": [],
   "bits": [],
-  "products": 0,
+  "products": 2,
   "mismatches": [],
   "unreleased": [],
   "notFound": [],
@@ -9,5 +9,5 @@
   "releasePending": [
     "UX-22"
   ],
-  "fetched": 1
+  "fetched": 3
 }
